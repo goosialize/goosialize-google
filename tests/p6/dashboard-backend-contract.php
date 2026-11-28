@@ -92,11 +92,13 @@ if (
 $client = new FakeAnalyticsDataClient();
 
 $dimensions = [
+    'date',
     'pagePath',
     'pageTitle',
     'sessionDefaultChannelGroup',
     'deviceCategory',
     'country',
+    'countryId',
     'eventName',
 ];
 
@@ -166,6 +168,29 @@ $client->registerReportResponse(
     ]
 );
 
+// The current dashboard requires a daily trend report as well as overview.
+$client->registerReportResponse(
+    '477785730',
+    'trend',
+    [
+        'dimensionHeaders' => [['name' => 'date']],
+        'metricHeaders' => array_map(
+            static fn (string $name): array => ['name' => $name],
+            ['screenPageViews', 'sessions', 'eventCount', 'engagementRate', 'averageSessionDuration']
+        ),
+        'rows' => [
+            [
+                'dimensionValues' => [['value' => '20260815']],
+                'metricValues' => array_map(
+                    static fn (string $value): array => ['value' => $value],
+                    ['45', '18', '72', '0.65', '90.5']
+                ),
+            ],
+        ],
+        'rowCount' => 1,
+    ]
+);
+
 $emptyReports = [
     'top_pages' => [
         ['pagePath', 'pageTitle'],
@@ -192,7 +217,7 @@ $emptyReports = [
         ],
     ],
     'countries' => [
-        ['country'],
+        ['country', 'countryId'],
         [
             'activeUsers',
             'sessions',
@@ -227,8 +252,11 @@ foreach (
                         ['name' => $name],
                     $reportMetrics
                 ),
-            'rows' => [],
-            'rowCount' => 0,
+            'rows' => $id === 'countries' ? [[
+                'dimensionValues' => [['value' => 'Greece'], ['value' => 'GR']],
+                'metricValues' => [['value' => '81'], ['value' => '95']],
+            ]] : [],
+            'rowCount' => $id === 'countries' ? 1 : 0,
         ]
     );
 }
@@ -289,6 +317,49 @@ if (
     throw new RuntimeException(
         'Dashboard date range contract failed.'
     );
+}
+
+$expectedTrend = [
+    'dimensions' => ['date' => '20260815'],
+    'metrics' => [
+        'screenPageViews' => 45,
+        'sessions' => 18,
+        'eventCount' => 72,
+        'engagementRate' => 0.65,
+        'averageSessionDuration' => 90.5,
+    ],
+];
+
+if (($payload['trend'][0] ?? null) !== $expectedTrend) {
+    throw new RuntimeException('Dashboard daily trend contract failed.');
+}
+
+$expectedCountry = [
+    'dimensions' => ['country' => 'Greece', 'countryId' => 'GR'],
+    'metrics' => ['activeUsers' => 81, 'sessions' => 95],
+];
+if (($payload['countries'][0] ?? null) !== $expectedCountry) {
+    throw new RuntimeException('Dashboard country ID contract failed.');
+}
+$geoPackage = $dashboard->package(
+    '477785730',
+    DashboardPeriod::DAYS_30,
+    new DateTimeImmutable('2026-08-15'),
+    'geo'
+);
+if (($geoPackage['countries'][0] ?? null) !== $expectedCountry) {
+    throw new RuntimeException('Progressive geo country ID contract failed.');
+}
+
+$trendPackage = $dashboard->package(
+    '477785730',
+    DashboardPeriod::DAYS_30,
+    new DateTimeImmutable('2026-08-15'),
+    'trend'
+);
+
+if (($trendPackage['trend'][0] ?? null) !== $expectedTrend) {
+    throw new RuntimeException('Progressive trend package contract failed.');
 }
 
 if (($payload['empty'] ?? null) !== false) {

@@ -19,8 +19,8 @@ $required = [
     "this.product === 'search_console'",
     'goosialize-google-kpi-grid goosialize-google-search-kpi-grid',
     '.goosialize-google-kpi-grid.goosialize-google-search-kpi-grid',
-    '.goosialize-google-map-stage',
-    '.goosialize-google-geo-map',
+    '.goosialize-google-geo-body',
+    '.goosialize-google-location-list',
 ];
 
 foreach ($required as $needle) {
@@ -36,7 +36,7 @@ foreach ($required as $needle) {
 }
 
 $broken = <<<'CSS'
-      .goosialize-google-map-stage
+      .goosialize-google-location-list
       @media (min-width: 1280px) {
 CSS;
 
@@ -45,7 +45,7 @@ if (str_contains(
     $broken
 )) {
     throw new RuntimeException(
-        'Malformed geo-map/media CSS remains.'
+        'Malformed location-list/media CSS remains.'
     );
 }
 

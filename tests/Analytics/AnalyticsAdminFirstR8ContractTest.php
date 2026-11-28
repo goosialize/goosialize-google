@@ -19,10 +19,6 @@ $ui = file_get_contents(
     . '/admin-next/pages/goosialize-google.js'
 );
 
-$map =
-    $root
-    . '/admin-next/assets/world.svg';
-
 foreach (
     [
         "public function cities()",
@@ -65,9 +61,15 @@ foreach (
         'goosialize-google-refresh-pulse',
         'appendBusiestDaysBars(',
         'appendBusiestHoursDonut(',
-        'appendGeoMap(',
+        'appendVisitorLocations(',
+        'goosialize-google-location-list',
+        'goosialize-google-location-row',
+        'WORLD_COUNTRY_ANCHORS',
+        'goosialize-google-country-map-svg',
+        'goosialize-google-country-pin',
+        'countryId',
         'world.svg',
-        'goosialize-google-map-dot',
+        "'Top countries'",
         "'Top cities'",
     ]
     as $needle
@@ -83,10 +85,10 @@ foreach (
     }
 }
 
-if (!is_file($map)) {
-    throw new RuntimeException(
-        'World SVG missing.'
-    );
+foreach (['countryPoints', 'goosialize-google-map-dot', 'appendGeoMap('] as $obsolete) {
+    if (str_contains($ui, $obsolete)) {
+        throw new RuntimeException('Inaccurate visitor map rendering remains: ' . $obsolete);
+    }
 }
 
 echo "ANALYTICS_ADMIN_FIRST_R8_CONTRACT=PASS\n";

@@ -3,6 +3,14 @@
 
 
 
+## 0.3.3
+
+- Resolve Admin2 reporting permissions through Grav API's group-aware permission resolver.
+- Respect explicit account denials, disabled groups, and exact Super Admin grants.
+- Keep Analytics and Search Console read-only and preserve API-key scope and property restrictions.
+- Require Grav API 1.1.26 or newer.
+- Restore visitor map pins using GA4 country IDs and verified interior points in the bundled SVG coordinate system. Keep responsive country and city rankings, omit unknown country IDs and never infer individual visitor or city coordinates.
+
 ## 0.3.2
 
 ### Documentation
