@@ -98,6 +98,7 @@ $dimensions = [
     'sessionDefaultChannelGroup',
     'deviceCategory',
     'country',
+    'countryId',
     'eventName',
 ];
 
@@ -216,7 +217,7 @@ $emptyReports = [
         ],
     ],
     'countries' => [
-        ['country'],
+        ['country', 'countryId'],
         [
             'activeUsers',
             'sessions',
@@ -251,8 +252,11 @@ foreach (
                         ['name' => $name],
                     $reportMetrics
                 ),
-            'rows' => [],
-            'rowCount' => 0,
+            'rows' => $id === 'countries' ? [[
+                'dimensionValues' => [['value' => 'Greece'], ['value' => 'GR']],
+                'metricValues' => [['value' => '81'], ['value' => '95']],
+            ]] : [],
+            'rowCount' => $id === 'countries' ? 1 : 0,
         ]
     );
 }
@@ -328,6 +332,23 @@ $expectedTrend = [
 
 if (($payload['trend'][0] ?? null) !== $expectedTrend) {
     throw new RuntimeException('Dashboard daily trend contract failed.');
+}
+
+$expectedCountry = [
+    'dimensions' => ['country' => 'Greece', 'countryId' => 'GR'],
+    'metrics' => ['activeUsers' => 81, 'sessions' => 95],
+];
+if (($payload['countries'][0] ?? null) !== $expectedCountry) {
+    throw new RuntimeException('Dashboard country ID contract failed.');
+}
+$geoPackage = $dashboard->package(
+    '477785730',
+    DashboardPeriod::DAYS_30,
+    new DateTimeImmutable('2026-08-15'),
+    'geo'
+);
+if (($geoPackage['countries'][0] ?? null) !== $expectedCountry) {
+    throw new RuntimeException('Progressive geo country ID contract failed.');
 }
 
 $trendPackage = $dashboard->package(

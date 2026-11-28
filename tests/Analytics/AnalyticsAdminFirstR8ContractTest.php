@@ -64,6 +64,11 @@ foreach (
         'appendVisitorLocations(',
         'goosialize-google-location-list',
         'goosialize-google-location-row',
+        'WORLD_COUNTRY_ANCHORS',
+        'goosialize-google-country-map-svg',
+        'goosialize-google-country-pin',
+        'countryId',
+        'world.svg',
         "'Top countries'",
         "'Top cities'",
     ]
@@ -80,7 +85,7 @@ foreach (
     }
 }
 
-foreach (['countryPoints', 'goosialize-google-map-dot', 'world.svg', 'appendGeoMap('] as $obsolete) {
+foreach (['countryPoints', 'goosialize-google-map-dot', 'appendGeoMap('] as $obsolete) {
     if (str_contains($ui, $obsolete)) {
         throw new RuntimeException('Inaccurate visitor map rendering remains: ' . $obsolete);
     }

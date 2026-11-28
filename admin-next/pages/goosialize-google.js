@@ -68,6 +68,357 @@
       : '0';
   }
 
+  // Interior reference points derived from the exact bundled world.svg.
+  // SHA-256: bd88701266cc1effb9cbdf95e18933ff5dd2abbb99e0ceb801506c9ad1c8f829.
+  // The basemap and every pin share this native SVG coordinate system.
+  const WORLD_MAP_WIDTH = 1009.6727;
+  const WORLD_MAP_HEIGHT = 665.96301;
+  const WORLD_COUNTRY_ANCHORS = Object.freeze({
+    'AD': [479.31127, 331.46377],
+    'AE': [625.74884, 395.62645],
+    'AF': [658.32544, 363.3263],
+    'AG': [301.49614, 414.58669],
+    'AI': [297.96114, 411.2024],
+    'AL': [531.54749, 338.58508],
+    'AM': [599.90589, 338.72606],
+    'AO': [523.7789, 499.6855],
+    'AR': [296.003, 551.34031],
+    'AS': [1006.02317, 503.27378],
+    'AT': [516.4961, 311.34908],
+    'AU': [846.14487, 529.60504],
+    'AW': [278.40364, 427.64385],
+    'AX': [531.19666, 250.60146],
+    'AZ': [609.39087, 339.36762],
+    'BA': [524.73894, 324.95091],
+    'BB': [307.80558, 425.9465],
+    'BD': [728.08976, 392.84054],
+    'BE': [487.78238, 298.01046],
+    'BF': [470.74321, 427.24805],
+    'BG': [545.18139, 331.2266],
+    'BH': [616.74097, 387.85408],
+    'BI': [558.84823, 472.2886],
+    'BJ': [481.52729, 434.4435],
+    'BL': [298.54103, 412.19275],
+    'BM': [293.19018, 367.59626],
+    'BN': [796.29855, 450.50653],
+    'BO': [293.69433, 508.84635],
+    'BQ': [283.31918, 428.62755],
+    'BR': [334.92751, 501.32237],
+    'BS': [255.98812, 391.97714],
+    'BT': [728.39115, 383.12824],
+    'BV': [484.47722, 644.82907],
+    'BW': [543.74306, 526.00189],
+    'BY': [554.1102, 286.1104],
+    'BZ': [225.87906, 414.91913],
+    'CA': [154.61578, 259.07045],
+    'CC': [746.66097, 497.0823],
+    'CD': [540.01913, 466.5329],
+    'CF': [532.43978, 443.1076],
+    'CG': [519.41172, 462.64059],
+    'CH': [498.01183, 313.8796],
+    'CI': [459.32141, 441.58881],
+    'CK': [26.45117, 523.48754],
+    'CL': [271.96433, 577.3864],
+    'CM': [508.39542, 450.62204],
+    'CN': [750.85185, 354.17097],
+    'CO': [271.83594, 452.53092],
+    'CR': [238.90229, 434.61375],
+    'CU': [260.5061, 403.9114],
+    'CV': [408.60533, 420.46865],
+    'CW': [281.50404, 428.8029],
+    'CX': [771.41926, 492.32921],
+    'CY': [568.0022, 358.535],
+    'CZ': [517.21063, 301.19955],
+    'DE': [503.78119, 293.16085],
+    'DJ': [593.19201, 430.5947],
+    'DK': [500.72895, 272.67852],
+    'DM': [302.654, 419.15027],
+    'DO': [277.10859, 408.84108],
+    'DZ': [476.48012, 383.04045],
+    'EC': [255.5155, 466.2811],
+    'EE': [546.38592, 258.50356],
+    'EG': [558.18637, 387.9132],
+    'EH': [433.51229, 397.81435],
+    'ER': [581.66487, 417.76881],
+    'ES': [464.76104, 341.98394],
+    'ET': [587.0137, 440.385],
+    'FI': [548.46828, 236.78947],
+    'FJ': [974.38059, 513.44387],
+    'FK': [310.65027, 632.21675],
+    'FM': [919.0033, 443.67585],
+    'FO': [455.61548, 239.31184],
+    'FR': [482.09535, 312.98132],
+    'GA': [507.99782, 464.3081],
+    'GB': [471.47232, 290.7299],
+    'GD': [301.7729, 428.94214],
+    'GE': [598.64293, 333.92885],
+    'GF': [326.05105, 451.76299],
+    'GG': [467.63613, 303.55165],
+    'GH': [471.35199, 443.31575],
+    'GI': [459.89264, 354.65252],
+    'GL': [346.49124, 91.91533],
+    'GM': [433.71541, 424.94602],
+    'GN': [447.7436, 435.0234],
+    'GO': [607.61614, 495.39141],
+    'GP': [301.79436, 417.05855],
+    'GQ': [504.3186, 458.51402],
+    'GR': [535.53801, 341.64053],
+    'GS': [371.17851, 643.9106],
+    'GT': [220.50702, 420.55515],
+    'GU': [881.03078, 425.22008],
+    'GW': [432.31966, 428.32919],
+    'GY': [310.63837, 455.4578],
+    'HK': [795.16957, 398.63876],
+    'HM': [681.32932, 638.53818],
+    'HN': [230.48347, 421.37608],
+    'HR': [521.55353, 318.8191],
+    'HT': [272.14406, 408.14795],
+    'HU': [527.94872, 314.20634],
+    'ID': [792.99551, 465.31718],
+    'IE': [453.76818, 286.9342],
+    'IL': [572.71923, 372.1183],
+    'IM': [462.10342, 282.0788],
+    'IN': [697.78666, 398.5959],
+    'IO': [678.10349, 483.346],
+    'IQ': [594.10811, 364.93905],
+    'IR': [626.7156, 367.38657],
+    'IS': [423.39281, 223.39177],
+    'IT': [509.07024, 329.22725],
+    'JE': [468.93842, 304.5857],
+    'JM': [258.26741, 411.44752],
+    'JO': [577.39478, 372.9469],
+    'JP': [863.12504, 354.82965],
+    'JU': [594.86445, 511.22827],
+    'KE': [580.21907, 461.7994],
+    'KG': [684.73763, 334.63051],
+    'KH': [769.60404, 426.98635],
+    'KI': [33.18285, 457.82465],
+    'KM': [596.5098, 495.85659],
+    'KN': [298.71789, 413.7979],
+    'KP': [829.57744, 340.64402],
+    'KR': [834.05647, 354.33609],
+    'KW': [607.62455, 377.13606],
+    'KY': [246.82658, 407.98493],
+    'KZ': [661.11964, 309.05728],
+    'LA': [762.76018, 406.706],
+    'LB': [576.2434, 361.14075],
+    'LC': [303.74735, 423.88729],
+    'LI': [501.68372, 313.45988],
+    'LK': [701.81603, 443.045],
+    'LR': [447.21586, 444.0243],
+    'LS': [554.44463, 548.98348],
+    'LT': [541.9127, 275.97409],
+    'LU': [492.16109, 302.5349],
+    'LV': [546.9998, 268.31583],
+    'LY': [523.78615, 385.0169],
+    'MA': [457.92034, 368.31383],
+    'MC': [495.69271, 326.8283],
+    'MD': [554.2602, 311.4799],
+    'ME': [528.48844, 331.15535],
+    'MF': [297.91141, 411.6188],
+    'MG': [605.98097, 514.8019],
+    'MH': [955.15732, 443.03853],
+    'MK': [535.92468, 334.7859],
+    'ML': [472.65784, 411.05725],
+    'MM': [745.28624, 401.16277],
+    'MN': [766.21968, 316.66543],
+    'MO': [793.4743, 399.3215],
+    'MP': [883.92287, 420.0759],
+    'MQ': [303.56235, 421.44347],
+    'MR': [443.96771, 409.60459],
+    'MS': [300.37159, 415.58513],
+    'MT': [515.43781, 355.534],
+    'MU': [636.49076, 520.70465],
+    'MV': [680.92272, 453.82356],
+    'MW': [569.56557, 500.60024],
+    'MX': [185.91195, 389.9114],
+    'MY': [795.20566, 454.31322],
+    'MZ': [582.04327, 503.77254],
+    'NA': [522.96916, 521.39549],
+    'NC': [938.09255, 522.874],
+    'NE': [502.60941, 413.61567],
+    'NF': [946.24919, 547.6629],
+    'NG': [498.1307, 435.72746],
+    'NI': [235.04083, 427.46696],
+    'NL': [490.83717, 290.27115],
+    'NO': [503.33023, 245.424],
+    'NP': [705.4726, 378.6734],
+    'NR': [943.3932, 464.35908],
+    'NU': [1008.50748, 517.03389],
+    'NZ': [949.21623, 605.38499],
+    'OM': [636.68972, 399.3408],
+    'PA': [246.74504, 439.7283],
+    'PE': [270.95283, 500.04137],
+    'PF': [55.38968, 512.87],
+    'PG': [878.22693, 478.67065],
+    'PH': [815.70387, 414.89705],
+    'PK': [676.4886, 369.33461],
+    'PL': [527.88242, 290.8985],
+    'PM': [316.85506, 314.47705],
+    'PN': [114.77323, 533.01225],
+    'PR': [288.51525, 411.21801],
+    'PS': [573.83098, 368.1183],
+    'PT': [453.10009, 338.35938],
+    'PW': [852.57652, 441.91271],
+    'PY': [305.94236, 524.98193],
+    'QA': [618.57909, 390.49695],
+    'RE': [630.78321, 523.20774],
+    'RO': [542.79862, 317.67566],
+    'RS': [533.98078, 325.71745],
+    'RU': [777.86558, 226.70597],
+    'RW': [559.01049, 468.19817],
+    'SA': [600.62725, 393.63745],
+    'SB': [924.36459, 489.85405],
+    'SC': [630.4931, 475.81083],
+    'SD': [560.44024, 415.1066],
+    'SE': [531.06157, 208.33777],
+    'SG': [766.29251, 459.13456],
+    'SH': [458.84858, 508.01159],
+    'SI': [515.80443, 317.86796],
+    'SJ': [514.37857, 87.1371],
+    'SK': [527.40909, 307.54221],
+    'SL': [441.8962, 438.93348],
+    'SM': [509.83802, 326.1436],
+    'SN': [433.2117, 420.13435],
+    'SO': [598.79157, 453.73456],
+    'SR': [317.15565, 451.11425],
+    'SS': [559.03651, 443.03607],
+    'ST': [493.44895, 462.2167],
+    'SV': [224.35922, 423.75549],
+    'SX': [297.92403, 411.73815],
+    'SY': [583.12588, 358.03121],
+    'SZ': [563.15192, 539.76801],
+    'TC': [273.53563, 400.5571],
+    'TD': [530.3219, 413.60975],
+    'TF': [669.60218, 621.9454],
+    'TG': [477.83156, 438.11595],
+    'TH': [761.08259, 417.98071],
+    'TJ': [669.72432, 346.70171],
+    'TK': [1001.14985, 486.89691],
+    'TL': [828.04753, 487.57783],
+    'TM': [638.10793, 341.88507],
+    'TN': [502.56822, 366.0142],
+    'TO': [993.36635, 523.2916],
+    'TR': [574.43852, 343.94595],
+    'TT': [303.04078, 434.02959],
+    'TV': [977.87355, 486.7299],
+    'TW': [813.95548, 395.38307],
+    'TZ': [571.03596, 478.50112],
+    'UA': [563.09495, 304.1756],
+    'UG': [567.78864, 457.29758],
+    'UM-DQ': [25.78135, 463.9984],
+    'UM-FQ': [989.99017, 462.3124],
+    'UM-HQ': [989.50046, 460.698],
+    'UM-JQ': [1009.43583, 415.60315],
+    'UM-MQ': [987.42572, 380.85705],
+    'UM-WQ': [942.55554, 408.04525],
+    'US': [195.22627, 341.80371],
+    'UY': [318.34944, 560.6452],
+    'UZ': [655.15317, 336.57237],
+    'VA': [509.78915, 333.89955],
+    'VC': [303.13158, 425.68359],
+    'VE': [291.68645, 443.64199],
+    'VG': [293.53164, 410.6439],
+    'VI': [293.08047, 412.61712],
+    'VN': [770.76583, 401.3074],
+    'VU': [943.31566, 506.31009],
+    'WF': [985.28161, 503.16571],
+    'WS': [1001.29779, 501.3009],
+    'XK': [533.52321, 331.4069],
+    'YE': [615.52385, 414.74702],
+    'YT': [601.61714, 498.85653],
+    'ZA': [542.29954, 551.44478],
+    'ZM': [548.52662, 504.90238],
+    'ZW': [557.11615, 516.56992],
+  });
+
+  function visitorCountryMap(rows) {
+    const mapped = [];
+    let unmapped = 0;
+    for (const row of Array.isArray(rows) ? rows : []) {
+      const country = String(row?.dimensions?.country ?? '').trim();
+      const id = String(row?.dimensions?.countryId ?? '').trim().toUpperCase();
+      const count = Number(row?.metrics?.activeUsers ?? NaN);
+      if (!country || /^(?:\(not set\)|not set)$/i.test(country) ||
+          !Number.isFinite(count) || count <= 0) continue;
+      const point = /^[A-Z]{2}$/.test(id) &&
+        Object.prototype.hasOwnProperty.call(WORLD_COUNTRY_ANCHORS, id)
+        ? WORLD_COUNTRY_ANCHORS[id] : null;
+      if (!point) {
+        unmapped++;
+        continue;
+      }
+      mapped.push({ id, country, count, point });
+    }
+    const wrap = element('div');
+    wrap.className = 'goosialize-google-country-map';
+    const note = element('p', mapped.length
+      ? 'Country-level reference points • Active users • Not exact visitor locations.'
+      : 'Map unavailable: no mappable country codes were reported for this period.');
+    note.className = 'goosialize-google-location-note';
+
+    if (mapped.length) {
+      const svgElement = (tag, attributes) => {
+        const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+        return node;
+      };
+      const svg = svgElement('svg', {
+        viewBox: '0 0 ' + WORLD_MAP_WIDTH + ' ' + WORLD_MAP_HEIGHT,
+        preserveAspectRatio: 'xMidYMid meet',
+        class: 'goosialize-google-country-map-svg',
+        role: 'group',
+        'aria-label': 'Country-level active users map'
+      });
+      const image = svgElement('image', {
+        x: 0, y: 0, width: WORLD_MAP_WIDTH, height: WORLD_MAP_HEIGHT,
+        preserveAspectRatio: 'none',
+        class: 'goosialize-google-country-map-image',
+        'aria-hidden': 'true'
+      });
+      const markers = svgElement('g', { visibility: 'hidden' });
+      const tooltip = element('div', 'Hover or focus a country pin.');
+      tooltip.className = 'goosialize-google-map-tooltip';
+      tooltip.setAttribute('aria-live', 'polite');
+      image.addEventListener('load', () => markers.removeAttribute('visibility'));
+      image.addEventListener('error', () => {
+        markers.setAttribute('visibility', 'hidden');
+        note.textContent = 'Map unavailable: the local map image could not be loaded.';
+      });
+      svg.append(image, markers);
+      const maximum = Math.max(...mapped.map(item => item.count));
+      const seen = new Set();
+      mapped.sort((a, b) => b.count - a.count).forEach(({ id, country, count, point }) => {
+        if (seen.has(id)) return;
+        seen.add(id);
+        const label = country + ': ' + formatInteger(count) + ' active users';
+        const circle = svgElement('circle', {
+          cx: point[0], cy: point[1],
+          r: 4 + 5 * Math.sqrt(count / maximum),
+          class: 'goosialize-google-country-pin',
+          'data-country-id': id,
+          'aria-label': label,
+          tabindex: 0
+        });
+        const title = svgElement('title', {});
+        title.textContent = label;
+        circle.append(title);
+        circle.addEventListener('mouseenter', () => { tooltip.textContent = label; });
+        circle.addEventListener('focus', () => { tooltip.textContent = label; });
+        circle.addEventListener('mouseleave', () => { tooltip.textContent = 'Hover or focus a country pin.'; });
+        circle.addEventListener('blur', () => { tooltip.textContent = 'Hover or focus a country pin.'; });
+        markers.append(circle);
+      });
+      wrap.append(svg, tooltip);
+      image.setAttribute('href', '/user/plugins/goosialize-google/admin-next/assets/world.svg');
+    }
+    if (unmapped) note.append(document.createTextNode(
+      ' ' + unmapped + ' location row(s) without a matching country code are not plotted.'
+    ));
+    wrap.append(note);
+    return wrap;
+  }
+
   function formatPercent(value) {
     const number =
       Number(value || 0);
@@ -316,7 +667,7 @@
     'Busiest hours':
       'Hours of the day with the highest number of sessions.',
     'Visitor locations':
-      'Countries and cities reported by Google Analytics, ranked by active users. No geographic coordinates are inferred.',
+      'Countries and cities reported by Google Analytics, ranked by active users. Map pins are country reference points, not exact visitor coordinates.',
     'Gender':
       'Available demographic gender groups reported by Google Analytics.',
     'Age':
@@ -1138,6 +1489,47 @@
           grid-template-columns:
             repeat(2, minmax(0, 1fr));
         }
+      }
+
+      .goosialize-google-country-map {
+        margin-bottom: 1rem;
+        min-width: 0;
+      }
+
+      .goosialize-google-country-map-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 23rem;
+        overflow: visible;
+      }
+
+      .goosialize-google-country-map-image {
+        filter: brightness(0) invert(0.52);
+        opacity: 0.6;
+      }
+
+      .goosialize-google-country-pin {
+        fill: var(--primary);
+        stroke: var(--card);
+        stroke-width: 1.5;
+        vector-effect: non-scaling-stroke;
+        cursor: help;
+        outline: none;
+      }
+
+      .goosialize-google-country-pin:hover,
+      .goosialize-google-country-pin:focus {
+        stroke: var(--foreground);
+        stroke-width: 2.5;
+      }
+
+      .goosialize-google-map-tooltip {
+        min-height: 1.3rem;
+        color: var(--foreground);
+        font-size: 0.72rem;
+        font-weight: 600;
+        text-align: center;
       }
 
       .goosialize-google-location-list {
@@ -5484,7 +5876,7 @@
         'Google Analytics did not report city-level data for this period.'
       );
 
-      card.append(heading, body);
+      card.append(heading, visitorCountryMap(countryRows), body);
       root.append(card);
     }
 

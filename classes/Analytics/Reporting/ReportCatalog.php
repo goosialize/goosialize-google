@@ -225,6 +225,7 @@ final class ReportCatalog
             'countries',
             [
                 'country',
+                'countryId',
             ],
             [
                 'activeUsers',

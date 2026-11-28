@@ -9,7 +9,7 @@
 - Respect explicit account denials, disabled groups, and exact Super Admin grants.
 - Keep Analytics and Search Console read-only and preserve API-key scope and property restrictions.
 - Require Grav API 1.1.26 or newer.
-- Replace inaccurately positioned visitor map pins with responsive country and city rankings using reported GA4 active users. Do not infer geographic coordinates or substitute country counts for unavailable city data.
+- Restore visitor map pins using GA4 country IDs and verified interior points in the bundled SVG coordinate system. Keep responsive country and city rankings, omit unknown country IDs and never infer individual visitor or city coordinates.
 
 ## 0.3.2
 

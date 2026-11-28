@@ -25,7 +25,8 @@ const context = {
   document: { createTextNode: (text) => new Node('#text', text) },
   googleInfoIcon: () => new Node('span'),
   googleMetricHelp: (text) => text,
-  formatInteger: (value) => String(Math.round(value))
+  formatInteger: (value) => String(Math.round(value)),
+  visitorCountryMap: () => new Node('div')
 };
 const renderer = vm.runInNewContext('({' + source.slice(start, end) + '})', context);
 const row = (country, city, activeUsers) => ({
@@ -36,8 +37,8 @@ function render(countries, cities) {
   renderer.appendVisitorLocations(root, countries, cities);
   assert.equal(root.children.length, 1);
   const card = root.children[0];
-  assert.equal(card.children.length, 2);
-  return card.children[1].children;
+  assert.equal(card.children.length, 3);
+  return card.children[2].children;
 }
 const entries = (list) => list.children
   .filter(node => node.className === 'goosialize-google-location-row')
@@ -74,5 +75,5 @@ assert.equal(entries(cities).length, 0);
 [countries] = render(Array.from({ length: 10 }, (_, i) => row('Country ' + i, '', i)), []);
 assert.equal(entries(countries).length, 8);
 assert.deepEqual(entries(countries)[0], ['Country 9', '9']);
-assert.ok(!/countryPoints|goosialize-google-map-dot|world\.svg|appendGeoMap/.test(source));
+assert.ok(!/countryPoints|goosialize-google-map-dot|appendGeoMap/.test(source));
 console.log('VISITOR_LOCATIONS_RENDERER_CONTRACT=PASS');
