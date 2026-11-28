@@ -316,7 +316,7 @@
     'Busiest hours':
       'Hours of the day with the highest number of sessions.',
     'Visitor locations':
-      'Visitor location information reported by Google Analytics.',
+      'Countries and cities reported by Google Analytics, ranked by active users. No geographic coordinates are inferred.',
     'Gender':
       'Available demographic gender groups reported by Google Analytics.',
     'Age':
@@ -1128,75 +1128,60 @@
       .goosialize-google-geo-body {
         display: grid;
         grid-template-columns:
-          minmax(0, 2fr)
-          minmax(180px, 1fr);
-        gap: 1rem;
-        align-items: center;
+          minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
       }
 
-      .goosialize-google-map-stage {
-        position: relative;
-        min-height: 220px;
-      }
-
-      .goosialize-google-map-stage
-      .goosialize-google-geo-map {
-        width: 100%;
-        max-height: 300px;
-        object-fit: contain;
-        opacity: 0.32;
-      }
-
-      .goosialize-google-map-dot {
-        position: absolute;
-        width: 0.62rem;
-        height: 0.62rem;
-        transform:
-          translate(-50%, -50%);
-        border: 2px solid #fff;
-        border-radius: 999px;
-        background: var(--primary);
-        box-shadow:
-          0 0 0 0.22rem
-          color-mix(
-            in srgb,
-            var(--primary)
-            22%,
-            transparent
-          );
-        cursor: help;
-      }
-
-      .goosialize-google-city-list {
-        display: grid;
-        gap: 0.4rem;
-      }
-
-      .goosialize-google-city-list > strong {
-        margin-bottom: 0.2rem;
-        font-size: 0.72rem;
-      }
-
-      .goosialize-google-city-note {
-        display: block;
-        margin-top: 0.35rem;
-        color: var(--muted-foreground);
-        font-size: 0.62rem;
-        line-height: 1.4;
-      }
-
-      .goosialize-google-city-list > div {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        font-size: 0.66rem;
-      }
-
-      @media (max-width: 799px) {
+      @media (min-width: 800px) {
         .goosialize-google-geo-body {
           grid-template-columns:
-            minmax(0, 1fr);
+            repeat(2, minmax(0, 1fr));
         }
+      }
+
+      .goosialize-google-location-list {
+        min-width: 0;
+      }
+
+      .goosialize-google-location-list h4 {
+        margin: 0 0 0.6rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+      }
+
+      .goosialize-google-location-legend,
+      .goosialize-google-location-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem;
+        align-items: baseline;
+        font-size: 0.66rem;
+        padding: 0.35rem 0;
+      }
+
+      .goosialize-google-location-legend {
+        color: var(--muted-foreground);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .goosialize-google-location-row + .goosialize-google-location-row {
+        border-top: 1px solid var(--border);
+      }
+
+      .goosialize-google-location-row span {
+        overflow-wrap: anywhere;
+      }
+
+      .goosialize-google-location-row strong {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .goosialize-google-location-note {
+        color: var(--muted-foreground);
+        font-size: 0.66rem;
+        line-height: 1.4;
       }
 
       .goosialize-google-kpi-grid {
@@ -1236,13 +1221,6 @@
               minmax(0, 1fr)
             );
         }
-      }
-
-      .goosialize-google-geo-map {
-        width: 100%;
-        height: auto;
-        max-height: 300px;
-        display: block;
       }
 
       .goosialize-google-admin-insight-grid {
@@ -1457,21 +1435,6 @@
         padding: 0.08rem 0;
       }
 
-      .goosialize-google-geo-body {
-        display: grid;
-        grid-template-columns:
-          minmax(0, 1fr);
-        align-items: start;
-        gap: 0.75rem;
-      }
-
-      @media (min-width: 1100px) {
-        .goosialize-google-geo-body {
-          grid-template-columns:
-            minmax(0, 2fr)
-            minmax(220px, 0.7fr);
-        }
-      }
     `;
 
     document.head.append(style);
@@ -3281,7 +3244,7 @@
           root.append(audience);
         }
 
-        this.appendGeoMap(
+        this.appendVisitorLocations(
           root,
           this.data.countries,
           this.data.cities
@@ -5432,287 +5395,96 @@
       root.append(card);
     }
 
-    appendGeoMap(
+    appendVisitorLocations(
       root,
       countryRows,
       cityRows
     ) {
-      const countries =
-        Array.isArray(countryRows)
-          ? countryRows
-          : [];
-
-      const cities =
-        Array.isArray(cityRows)
-          ? cityRows
-          : [];
-
-      if (
-        countries.length === 0
-        && cities.length === 0
-      ) {
+      // A progressive report may not have loaded its geo package yet.
+      if (!Array.isArray(countryRows) && !Array.isArray(cityRows)) {
         return;
       }
 
-      const countryPoints = {
-        Cyprus: [59.2, 30.6],
-        Greece: [56.1, 29.1],
-        Germany: [52.8, 21.8],
-        France: [50.6, 24.0],
-        Italy: [53.5, 27.4],
-        Spain: [47.9, 26.1],
-        'United Kingdom': [49.2, 19.4],
-        Netherlands: [51.4, 20.5],
-        Poland: [55.6, 20.9],
-        Romania: [57.2, 24.1],
-        Bulgaria: [57.2, 26.3],
-        Türkiye: [60.0, 27.2],
-        Israel: [59.8, 32.9],
-        India: [71.8, 43.6],
-        China: [79.0, 35.0],
-        Japan: [87.8, 38.4],
-        Australia: [84.8, 75.8],
-        Canada: [20.7, 18.9],
-        'United States': [22.6, 35.4],
-        Mexico: [21.8, 47.7],
-        Brazil: [35.6, 66.3],
-        Argentina: [32.0, 82.0],
+      const locationName = (value) => {
+        const name = String(value ?? '').trim();
+        return /^(?:\(not set\)|not set)$/i.test(name)
+          ? ''
+          : name;
       };
 
-      const card =
-        element('section');
-
-      card.className =
-        'goosialize-google-geo-card';
-
-      const heading =
-        element('h3');
-
-      heading.append(
-        googleInfoIcon(
-          googleMetricHelp(
-            'Visitor locations'
+      const locations = (rows, key) =>
+        (Array.isArray(rows) ? rows : [])
+          .map((row) => {
+            const name = locationName(row?.dimensions?.[key]);
+            const country = key === 'city'
+              ? locationName(row?.dimensions?.country)
+              : '';
+            const count = Number(row?.metrics?.activeUsers ?? NaN);
+            return {
+              name: country && name ? name + ', ' + country : name,
+              count
+            };
+          })
+          .filter(({ name, count }) =>
+            name !== '' && Number.isFinite(count) && count >= 0
           )
-        ),
-        document.createTextNode(
-          'Visitor locations'
-        )
+          .sort((a, b) => b.count - a.count)
+          .slice(0, 8);
+
+      const validCountries = locations(countryRows, 'country');
+      const validCities = locations(cityRows, 'city');
+
+      const card = element('section');
+      card.className = 'goosialize-google-geo-card';
+
+      const heading = element('h3');
+      heading.append(
+        googleInfoIcon(googleMetricHelp('Visitor locations')),
+        document.createTextNode('Visitor locations')
       );
 
-      const body =
-        element('div');
+      const body = element('div');
+      body.className = 'goosialize-google-geo-body';
 
-      body.className =
-        'goosialize-google-geo-body';
+      const appendLocations = (title, rows, emptyMessage) => {
+        const list = element('section');
+        list.className = 'goosialize-google-location-list';
 
-      const map =
-        element('div');
+        list.append(element('h4', title));
 
-      map.className =
-        'goosialize-google-map-stage';
+        if (rows.length === 0) {
+          const note = element('p', emptyMessage);
+          note.className = 'goosialize-google-location-note';
+          list.append(note);
+        } else {
+          const legend = element('div');
+          legend.className = 'goosialize-google-location-legend';
+          legend.append(element('span', 'Location'), element('span', 'Active users'));
+          list.append(legend);
 
-      const image =
-        element('img');
-
-      image.src =
-        '/user/plugins/goosialize-google/admin-next/assets/world.svg';
-
-      image.alt =
-        'World map';
-
-      image.className =
-        'goosialize-google-geo-map';
-
-      map.append(image);
-
-      for (
-        const row
-        of countries
-      ) {
-        const country =
-          String(
-            row?.dimensions?.country
-            || ''
-          );
-
-        const point =
-          countryPoints[country];
-
-        if (!point) {
-          continue;
+          rows.forEach(({ name, count }) => {
+            const item = element('div');
+            item.className = 'goosialize-google-location-row';
+            item.append(element('span', name), element('strong', formatInteger(count)));
+            list.append(item);
+          });
         }
 
-        const marker =
-          element('span');
+        body.append(list);
+      };
 
-        marker.className =
-          'goosialize-google-map-dot';
-
-        marker.style.left =
-          `${point[0]}%`;
-
-        marker.style.top =
-          `${point[1]}%`;
-
-        marker.title =
-          `${country}: ${formatInteger(
-            row?.metrics?.activeUsers
-            || 0
-          )} users`;
-
-        map.append(marker);
-      }
-
-      const cityList =
-        element('div');
-
-      cityList.className =
-        'goosialize-google-city-list';
-
-      const validCities =
-        cities.filter(
-          (row) => {
-            const city =
-              String(
-                row?.dimensions?.city
-                || ''
-              ).trim();
-
-            const normalized =
-              city.toLowerCase();
-
-            return (
-              city !== ''
-              && normalized !== '(not set)'
-              && normalized !== 'not set'
-            );
-          }
-        );
-
-      if (
-        validCities.length > 0
-      ) {
-        cityList.append(
-          element(
-            'strong',
-            'Top cities'
-          )
-        );
-
-        validCities
-          .slice(0, 8)
-          .forEach(
-            (row) => {
-              const city =
-                String(
-                  row?.dimensions?.city
-                  || ''
-                );
-
-              const country =
-                String(
-                  row?.dimensions?.country
-                  || ''
-                );
-
-              const item =
-                element('div');
-
-              const label =
-                element(
-                  'span',
-                  country
-                    ? `${city}, ${country}`
-                    : city
-                );
-
-              const value =
-                element(
-                  'strong',
-                  formatInteger(
-                    row?.metrics?.activeUsers
-                    || 0
-                  )
-                );
-
-              item.append(
-                label,
-                value
-              );
-
-              cityList.append(item);
-            }
-          );
-      } else {
-        cityList.append(
-          element(
-            'strong',
-            'City data unavailable'
-          )
-        );
-
-        const fallbackCountries =
-          countries
-            .filter(
-              (row) =>
-                String(
-                  row?.dimensions?.country
-                  || ''
-                ).trim() !== ''
-            )
-            .slice(0, 5);
-
-        fallbackCountries.forEach(
-          (row) => {
-            const country =
-              String(
-                row?.dimensions?.country
-                || ''
-              );
-
-            const item =
-              element('div');
-
-            item.append(
-              element(
-                'span',
-                country
-              ),
-              element(
-                'strong',
-                formatInteger(
-                  row?.metrics?.activeUsers
-                  || 0
-                )
-              )
-            );
-
-            cityList.append(item);
-          }
-        );
-
-        const note =
-          element(
-            'small',
-            'Google Analytics did not report city-level data for this period.'
-          );
-
-        note.className =
-          'goosialize-google-city-note';
-
-        cityList.append(note);
-      }
-
-      body.append(
-        map,
-        cityList
+      appendLocations(
+        'Top countries',
+        validCountries,
+        'Google Analytics did not report country-level data for this period.'
+      );
+      appendLocations(
+        'Top cities',
+        validCities,
+        'Google Analytics did not report city-level data for this period.'
       );
 
-      card.append(
-        heading,
-        body
-      );
-
+      card.append(heading, body);
       root.append(card);
     }
 
