@@ -1330,6 +1330,18 @@
         cursor: pointer;
       }
 
+      .goosialize-google-refresh-button:not(:disabled):is(:hover, :focus-visible) {
+        background: var(--muted);
+        color: var(--foreground);
+        border-color: var(--muted-foreground);
+      }
+
+      .goosialize-google-refresh-button:focus-visible,
+      .goosialize-google-chart-toggle:focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+      }
+
       .goosialize-google-refresh-icon {
         display: inline-block;
         font-size: 1.05rem;
@@ -1727,7 +1739,15 @@
           background 120ms ease;
       }
 
-      .goosialize-google-chart-toggle:hover {
+      .goosialize-google-chart-toggle[aria-pressed="false"] {
+        opacity: 0.42;
+      }
+
+      .goosialize-google-chart-toggle[aria-pressed="false"]:not(:disabled):is(:hover, :focus-visible) {
+        opacity: 1;
+      }
+
+      .goosialize-google-chart-toggle:not(:disabled):is(:hover, :focus-visible) {
         background:
           color-mix(
             in srgb,
@@ -4519,11 +4539,6 @@
               : 'false'
           );
 
-          button.style.opacity =
-            enabled
-              ? '1'
-              : '0.42';
-
           button.style.borderColor =
             enabled
               ? item.color
@@ -5294,11 +5309,6 @@
               ? 'true'
               : 'false'
           );
-
-          button.style.opacity =
-            enabled
-              ? '1'
-              : '0.42';
 
           button.style.borderColor =
             enabled

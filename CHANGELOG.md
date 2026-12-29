@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Improve hover and keyboard-focus feedback for GA4 and Search Console chart toggles and report refresh buttons without changing reporting or button dimensions.
+
 - Allow explicitly configured reporting viewers to open Goosialize Google from the Admin2 landing page, without changing user permissions or tracking.
 
 - Apply a site-configured, exact hostname allowlist to all GA4 reporting packages, with an optional country selector and visible reporting scope.
