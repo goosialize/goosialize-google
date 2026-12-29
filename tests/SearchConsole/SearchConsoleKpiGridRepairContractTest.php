@@ -3,71 +3,32 @@
 declare(strict_types=1);
 
 $root = dirname(__DIR__, 2);
-
-$ui = file_get_contents(
-    $root
-    . '/admin-next/pages/goosialize-google.js'
-);
-
+$ui = file_get_contents($root . '/admin-next/pages/goosialize-google.js');
 if ($ui === false) {
-    throw new RuntimeException(
-        'Unable to read Search Console UI.'
-    );
+    throw new RuntimeException('Unable to read Search Console UI.');
 }
 
-$required = [
+foreach ([
     "this.product === 'search_console'",
     'goosialize-google-kpi-grid goosialize-google-search-kpi-grid',
-    '.goosialize-google-kpi-grid.goosialize-google-search-kpi-grid',
-    '.goosialize-google-map-stage',
-    '.goosialize-google-geo-map',
-];
-
-foreach ($required as $needle) {
-    if (!str_contains(
-        $ui,
-        $needle
-    )) {
-        throw new RuntimeException(
-            'Missing Search Console KPI grid repair contract: '
-            . $needle
-        );
+    '.goosialize-google-country-map-svg',
+    '.goosialize-google-geo-body',
+] as $needle) {
+    if (!str_contains($ui, $needle)) {
+        throw new RuntimeException('Missing dashboard layout contract: ' . $needle);
     }
 }
 
-$broken = <<<'CSS'
-      .goosialize-google-map-stage
-      @media (min-width: 1280px) {
-CSS;
-
-if (str_contains(
-    $ui,
-    $broken
+// Both products share an intrinsic, container-width-aware grid. It must
+// fit even when the viewport is wide but the Admin2 sidebar limits space.
+if (!preg_match(
+    '/\\.goosialize-google-kpi-grid\\s*\\{[^}]*display:\\s*grid;[^}]*grid-template-columns:\\s*repeat\\(auto-fit,\\s*minmax\\(min\\(100%,\\s*205px\\),\\s*1fr\\)\\);/s',
+    $ui
 )) {
-    throw new RuntimeException(
-        'Malformed geo-map/media CSS remains.'
-    );
+    throw new RuntimeException('Responsive shared KPI grid is missing.');
 }
-
-$searchRule = <<<'CSS'
-      @media (min-width: 1280px) {
-        .goosialize-google-kpi-grid.goosialize-google-search-kpi-grid {
-          grid-template-columns:
-            repeat(
-              4,
-              minmax(0, 1fr)
-            );
-        }
-      }
-CSS;
-
-if (!str_contains(
-    $ui,
-    $searchRule
-)) {
-    throw new RuntimeException(
-        'Search Console four-column KPI override missing.'
-    );
+if (str_contains($ui, '.goosialize-google-kpi-grid.goosialize-google-search-kpi-grid')) {
+    throw new RuntimeException('A fixed Search Console override would defeat the shared grid.');
 }
 
 echo "SEARCH_CONSOLE_KPI_GRID_REPAIR_CONTRACT=PASS\n";
