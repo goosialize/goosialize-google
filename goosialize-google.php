@@ -397,15 +397,23 @@ final class GoosializeGooglePlugin extends Plugin
         if (!is_array($widgets)) {
             $widgets = [];
         }
+        // An explicitly configured reporting viewer uses Google as their
+        // admin landing page. Other users retain their native dashboard.
+        $landingUsers = $this->grav['config']->get(
+            'plugins.goosialize-google.dashboard_landing_users',
+            []
+        );
+        $googleHome = is_array($landingUsers)
+            && in_array((string) $user->username, $landingUsers, true);
         $widgets[] = [
-            'id' => 'goosialize-google.overview',
+            'id' => $googleHome ? 'goosialize-google.home' : 'goosialize-google.overview',
             'plugin' => 'goosialize-google',
-            'label' => 'Goosialize Google Overview',
+            'label' => $googleHome ? 'Open Goosialize Google' : 'Goosialize Google Overview',
             'icon' => 'BarChart3',
             'sizes' => ['md', 'lg', 'xl'],
             'defaultSize' => 'xl',
             'authorize' => self::PERMISSION,
-            'priority' => 110,
+            'priority' => $googleHome ? 200 : 110,
             'scriptUrl' => '/gpm/plugins/goosialize-google/widget-script',
         ];
         $event['widgets'] = $widgets;

@@ -302,5 +302,18 @@
       panel.append(header,sources,details);root.append(style,panel);
     }
   }
-  customElements.define(TAG,GoogleOverview);
+  class GoogleHome extends HTMLElement {
+    connectedCallback() {
+      const current = window.location.pathname.replace(/\/+$/, '');
+      const admin = String(window.__GRAV_CONFIG__?.basePath || '').replace(/\/+$/, '');
+      if (!admin.startsWith('/') || admin.startsWith('//') ||
+          (current !== admin && current !== admin + '/dashboard')) return;
+      const target = admin + '/plugin/goosialize-google';
+      const link = el('a','Open Goosialize Google');
+      link.href = target;
+      this.replaceChildren(link);
+      window.location.replace(target);
+    }
+  }
+  customElements.define(TAG,TAG === 'grav-widget-goosialize-google-home' ? GoogleHome : GoogleOverview);
 })();

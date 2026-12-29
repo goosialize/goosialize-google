@@ -5,6 +5,8 @@
 
 ## Unreleased
 
+- Allow explicitly configured reporting viewers to open Goosialize Google from the Admin2 landing page, without changing user permissions or tracking.
+
 - Apply a site-configured, exact hostname allowlist to all GA4 reporting packages, with an optional country selector and visible reporting scope.
 - Query Top pages by page path alone to avoid duplicate rows caused by different page titles; report key events per event.
 - Show ten GA4 Top pages at a time with an accessible Load more control.

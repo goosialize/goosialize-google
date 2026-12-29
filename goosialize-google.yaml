@@ -46,3 +46,5 @@ tracking:
 search_console:
   enabled: true
   default_property: null
+
+dashboard_landing_users: []
