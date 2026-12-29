@@ -87,7 +87,6 @@ final class ReportCatalog
             'top_pages',
             [
                 'pagePath',
-                'pageTitle',
             ],
             [
                 'screenPageViews',
@@ -245,6 +244,7 @@ final class ReportCatalog
             [
                 'eventCount',
                 'totalUsers',
+                'keyEvents',
             ],
             100
         );

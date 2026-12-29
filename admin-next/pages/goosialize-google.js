@@ -1806,6 +1806,8 @@
       super();
 
       this.product = 'analytics';
+      this.analyticsCountry = 'all';
+      this.analyticsReportingScope = null;
       this.properties = [];
       this.propertyId = '';
       this.days = 30;
@@ -2018,6 +2020,11 @@
         if (
           this.product === 'analytics'
         ) {
+          this.analyticsReportingScope = payload?.reporting_scope ?? null;
+          const choices = this.analyticsReportingScope?.countries ?? [];
+          if (!choices.some(choice => choice.id === this.analyticsCountry)) {
+            this.analyticsCountry = 'all';
+          }
           this.loadingPreviousProgress =
             this.loadingProgress;
           this.loadingProgress = 5;
@@ -2117,6 +2124,7 @@
             'property_id',
             this.propertyId
           );
+          query.set('country', this.analyticsCountry);
         }
 
         query.set(
@@ -2840,12 +2848,46 @@
         periodRow
       );
 
-      toolbar.append(
-        propertyGroup,
-        periodGroup
-      );
+      toolbar.append(propertyGroup);
 
+      if (this.product === 'analytics') {
+        const choices = this.analyticsReportingScope?.countries ?? [];
+        if (choices.length > 1) {
+          const countryGroup = element('label');
+          countryGroup.className = 'min-w-0 sm:shrink-0';
+          const countryLabel = element('span', 'Country');
+          countryLabel.className = 'block text-xs font-medium text-muted-foreground';
+          const country = element('select');
+          country.className = property.className;
+          country.setAttribute('aria-label', 'Analytics country');
+          country.disabled = this.loading;
+          for (const choice of choices) {
+            const option = element('option', String(choice.label));
+            option.value = String(choice.id);
+            option.selected = option.value === this.analyticsCountry;
+            country.append(option);
+          }
+          country.addEventListener('change', () => {
+            this.analyticsCountry = country.value;
+            this.loadDashboard();
+          });
+          countryGroup.append(countryLabel, country);
+          toolbar.append(countryGroup);
+        }
+      }
+      toolbar.append(periodGroup);
       root.append(toolbar);
+
+      if (this.product === 'analytics' && this.analyticsReportingScope) {
+        const hosts = this.analyticsReportingScope.hostnames ?? [];
+        const selected = (this.analyticsReportingScope.countries ?? [])
+          .find(choice => choice.id === this.analyticsCountry);
+        const scope = element('p', 'Reporting scope: ' +
+          (hosts.length ? hosts.join(', ') : 'All property hostnames') +
+          ' · ' + (selected?.label ?? 'All countries'));
+        scope.className = 'text-xs text-muted-foreground';
+        root.append(scope);
+      }
 
       if (this.loading) {
         const progressPanel =
@@ -3451,7 +3493,8 @@
           [
             ['screenPageViews', 'Views'],
             ['activeUsers', 'Users'],
-          ]
+          ],
+          10
         );
       }
 
@@ -3690,6 +3733,7 @@
           [
             ['eventCount', 'Count'],
             ['totalUsers', 'Users'],
+            ['keyEvents', 'Key events'],
           ]
         );
       }
@@ -6024,7 +6068,8 @@
       title,
       rows,
       dimensions,
-      metrics
+      metrics,
+      pageSize = 0
     ) {
       if (
         !Array.isArray(rows)
@@ -6106,54 +6151,81 @@
       const body =
         element('tbody');
 
-      for (const row of rows) {
-        const tr =
-          element('tr');
+      let displayed = 0;
+      const appendRows = (limit) => {
+        for (const row of rows.slice(displayed, limit)) {
+          const tr =
+            element('tr');
 
-        tr.className =
-          'border-t border-border';
+          tr.className =
+            'border-t border-border';
 
-        for (
-          const [key]
-          of dimensions
-        ) {
-          const td =
-            element(
-              'td',
-              row?.dimensions?.[key]
-              ?? ''
-            );
+          for (
+            const [key]
+            of dimensions
+          ) {
+            const td =
+              element(
+                'td',
+                row?.dimensions?.[key]
+                ?? ''
+              );
 
-          td.className =
-            'px-3 py-2';
+            td.className =
+              'px-3 py-2';
 
-          tr.append(td);
+            tr.append(td);
+          }
+
+          for (
+            const [key]
+            of metrics
+          ) {
+            const td =
+              element(
+                'td',
+                formatInteger(
+                  row?.metrics?.[key]
+                )
+              );
+
+            td.className =
+              'px-3 py-2 text-right tabular-nums';
+
+            tr.append(td);
+          }
+
+          body.append(tr);
         }
+        displayed = limit;
+      };
 
-        for (
-          const [key]
-          of metrics
-        ) {
-          const td =
-            element(
-              'td',
-              formatInteger(
-                row?.metrics?.[key]
-              )
-            );
-
-          td.className =
-            'px-3 py-2 text-right tabular-nums';
-
-          tr.append(td);
-        }
-
-        body.append(tr);
-      }
-
+      appendRows(pageSize > 0 ? Math.min(pageSize, rows.length) : rows.length);
       table.append(body);
       scroll.append(table);
       section.append(scroll);
+
+      if (pageSize > 0 && rows.length > pageSize) {
+        const footer = element('div');
+        footer.className = 'flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-3';
+        const count = element('span', `Showing ${displayed} of ${rows.length} pages`);
+        count.className = 'text-xs text-muted-foreground';
+        count.setAttribute('aria-live', 'polite');
+        const more = element('button', 'Load more');
+        more.type = 'button';
+        more.className = 'rounded-md border border-border px-3 py-1.5 text-xs font-medium text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
+        more.setAttribute('aria-label', 'Load more top pages');
+        more.addEventListener('click', () => {
+          appendRows(Math.min(displayed + pageSize, rows.length));
+          count.textContent = `Showing ${displayed} of ${rows.length} pages`;
+          if (displayed >= rows.length) {
+            more.textContent = 'All pages shown';
+            more.disabled = true;
+          }
+        });
+        footer.append(count, more);
+        section.append(footer);
+      }
       root.append(section);
     }
 

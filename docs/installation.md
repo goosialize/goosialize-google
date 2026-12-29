@@ -128,3 +128,7 @@ Search Console:
     api.goosialize_google.search_console.read
 
 Reporting permissions can be assigned to groups rather than individual accounts. Grant `api.access` and the two reporting read permissions to an Editor group. Do not grant `api.super`, configuration write, or package-management permissions to report viewers. Configure both site-specific properties before attaching credentials shared across sites.
+
+### Optional read-only GA4 reporting scope
+
+In the site plugin configuration, set `analytics.reporting_hostnames` to a comma-separated list of exact production hostnames. Blank means all hostnames in the authorized property. Set `analytics.reporting_market_country` to a two-letter country ID and `analytics.reporting_market_label` to its display label to offer that country alongside All countries. The default is All countries; each report is filtered directly by GA4, including overview, trend, pages, audience, geography, time and events. This does not change collection, historical data or Search Console.

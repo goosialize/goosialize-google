@@ -15,6 +15,9 @@ consent:
 analytics:
   enabled: true
   default_property: null
+  reporting_hostnames: ''
+  reporting_market_country: ''
+  reporting_market_label: ''
 
 cache:
   enabled: true

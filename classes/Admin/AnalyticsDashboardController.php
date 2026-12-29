@@ -21,6 +21,7 @@ use Goosialize\Google\Analytics\Reporting\ReportCatalog;
 use Goosialize\Google\Analytics\Reporting\ReportCompatibilityValidator;
 use Goosialize\Google\Analytics\Reporting\ReportRequestBuilder;
 use Goosialize\Google\Analytics\Reporting\ReportResponseNormalizer;
+use Goosialize\Google\Analytics\Reporting\ReportingScope;
 use Goosialize\Google\Core\Auth\CredentialReference;
 use Goosialize\Google\Core\Auth\CredentialType;
 use Goosialize\Google\Core\Auth\ServiceAccountCredentialProvider;
@@ -101,6 +102,7 @@ final class AnalyticsDashboardController
                     );
             }
 
+            $payload['reporting_scope'] = $this->reportingScope()->payload();
             return $this->response(
                 200,
                 $payload
@@ -210,6 +212,7 @@ final class AnalyticsDashboardController
         }
 
         try {
+            $scope = $this->reportingScope($query['country'] ?? 'all');
             $period =
                 DashboardPeriod::fromDays(
                     $daysRaw
@@ -240,7 +243,7 @@ final class AnalyticsDashboardController
                 new AnalyticsReportingService(
                     $dataClient,
                     new ReportCatalog(),
-                    new ReportRequestBuilder(),
+                    new ReportRequestBuilder($scope),
                     new ReportResponseNormalizer(),
                     new MetadataNormalizer(),
                     new ReportCompatibilityValidator(),
@@ -275,6 +278,7 @@ final class AnalyticsDashboardController
                     );
             }
 
+            $payload['reporting_scope'] = $scope->payload();
             return $this->response(
                 200,
                 $payload
@@ -291,6 +295,17 @@ final class AnalyticsDashboardController
                 'analytics_unavailable'
             );
         }
+    }
+
+    private function reportingScope(mixed $country = 'all'): ReportingScope
+    {
+        $prefix = 'plugins.goosialize-google.analytics.';
+        return new ReportingScope(
+            $this->config->get($prefix . 'reporting_hostnames', ''),
+            $this->config->get($prefix . 'reporting_market_country', ''),
+            $this->config->get($prefix . 'reporting_market_label', ''),
+            $country
+        );
     }
 
     private function configuredPropertyScope(): ?string

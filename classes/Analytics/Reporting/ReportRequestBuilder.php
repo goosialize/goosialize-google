@@ -6,6 +6,10 @@ namespace Goosialize\Google\Analytics\Reporting;
 
 final class ReportRequestBuilder
 {
+    public function __construct(private ?ReportingScope $scope = null)
+    {
+    }
+
     /**
      * @return array<string, mixed>
      */
@@ -13,7 +17,7 @@ final class ReportRequestBuilder
         ReportDefinition $definition,
         DateRange $dateRange
     ): array {
-        return [
+        $request = [
             '_reportId' => $definition->id(),
             'dateRanges' => [
                 $dateRange->toApiArray(),
@@ -32,5 +36,11 @@ final class ReportRequestBuilder
             ),
             'limit' => $definition->limit(),
         ];
+
+        $filter = $this->scope?->dimensionFilter();
+        if ($filter !== null) {
+            $request['dimensionFilter'] = $filter;
+        }
+        return $request;
     }
 }

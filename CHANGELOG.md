@@ -3,6 +3,14 @@
 
 
 
+## Unreleased
+
+- Apply a site-configured, exact hostname allowlist to all GA4 reporting packages, with an optional country selector and visible reporting scope.
+- Query Top pages by page path alone to avoid duplicate rows caused by different page titles; report key events per event.
+- Show ten GA4 Top pages at a time with an accessible Load more control.
+- Expand the permission-gated Admin2 overview with GA4 and Search Console KPIs, a country selector, visitor trends, traffic channels, and top pages/search queries. All reporting remains read-only.
+- Do not change tracking, the GA4 property, or Search Console reporting.
+
 ## 0.3.3
 
 - Resolve Admin2 reporting permissions through Grav API's group-aware permission resolver.

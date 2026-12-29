@@ -86,6 +86,21 @@ form:
           validate:
             pattern: '^[0-9]+$'
 
+        analytics.reporting_hostnames:
+          type: text
+          label: Reporting hostnames
+          help: Comma-separated exact hostnames for read-only GA4 reports. Leave blank for property-wide reporting.
+
+        analytics.reporting_market_country:
+          type: text
+          label: Reporting market country code
+          help: Optional two-letter country code to offer alongside All countries.
+
+        analytics.reporting_market_label:
+          type: text
+          label: Reporting market label
+          help: Display label for the selected country, e.g. Greece.
+
     consent_group:
       type: fieldset
       title: PLUGIN_GOOSIALIZE_GOOGLE.CONSENT

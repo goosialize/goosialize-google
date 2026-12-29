@@ -7,6 +7,7 @@ namespace Goosialize\Google\Analytics\Connection;
 use Google\Analytics\Data\V1beta\Client\BetaAnalyticsDataClient;
 use Google\Analytics\Data\V1beta\DateRange;
 use Google\Analytics\Data\V1beta\Dimension;
+use Google\Analytics\Data\V1beta\FilterExpression;
 use Google\Analytics\Data\V1beta\GetMetadataRequest;
 use Google\Analytics\Data\V1beta\Metric;
 use Google\Analytics\Data\V1beta\RunReportRequest;
@@ -116,6 +117,14 @@ final class GoogleAnalyticsDataClient
                 $request->setLimit(
                     $report['limit']
                 );
+            }
+
+            if (isset($report['dimensionFilter'])) {
+                $filter = new FilterExpression();
+                $filter->mergeFromJsonString(json_encode(
+                    $report['dimensionFilter'], JSON_THROW_ON_ERROR
+                ));
+                $request->setDimensionFilter($filter);
             }
 
             $response =
