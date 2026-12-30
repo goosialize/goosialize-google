@@ -74,11 +74,11 @@ if (
     substr_count(
         $searchConsole,
         "'property_scope_forbidden'"
-    ) !== 2
+    ) !== 3
 ) {
     fwrite(
         STDERR,
-        "Search Console must enforce scope on performance and sitemap.\n"
+        "Search Console must enforce scope on performance, sitemap and URL inspection.\n"
     );
     exit(4);
 }

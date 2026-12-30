@@ -74,6 +74,12 @@ $html='<html><head></head><body><video src="https://example.com/guide.mp4?x=1&am
 $injected = $registry->inject($html,$entries[0]);
 check(str_contains($injected,'data-goosialize-video-seo'),'Schema injected');
 check($registry->inject($injected,$entries[0]) === $injected,'Schema not duplicated');
+$linkOnly = '<html><head></head><body><a href="https://example.com/guide.mp4?x=1&amp;y=2">Download</a></body></html>';
+check($registry->inject($linkOnly,$entries[0]) === $linkOnly, 'Link alone not a watch player');
+$noindex = str_replace('</head>', '<meta name="googlebot" content="noindex"></head>', $html);
+check($registry->inject($noindex,$entries[0]) === $noindex, 'Noindex prevents injection');
+$unsafe = $entries[0]; $unsafe['name'] = '</script><img src=x onerror=alert(1)>';
+check(!str_contains($registry->inject($html,$unsafe), '</script><img'), 'JSON-LD script escaping');
 check($registry->inject('<html><head></head><body>No video</body></html>',$entries[0]) === '<html><head></head><body>No video</body></html>','No video: no schema');
 $xml = $registry->sitemap($entries);
 $parsed = simplexml_load_string($xml);

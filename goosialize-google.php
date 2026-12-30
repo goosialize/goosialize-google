@@ -292,7 +292,8 @@ final class GoosializeGooglePlugin extends Plugin
     // restrictions, redirects or noindex metadata are included. Never enumerate all pages.
     private function videoPageEligible(mixed $page): bool
     {
-        if (!is_object($page) || !$page->routable() || !$page->published()) {
+        if (!is_object($page) || !method_exists($page, 'routable') || !method_exists($page, 'published')
+            || !method_exists($page, 'route') || !method_exists($page, 'url') || !$page->routable() || !$page->published()) {
             return false;
         }
         $checked = [];
@@ -302,13 +303,18 @@ final class GoosializeGooglePlugin extends Plugin
                 return false;
             }
             $checked[$id] = true;
+            if (!method_exists($current, 'header')) {
+                return false;
+            }
             $header = $current->header();
             if (!empty($header->access) || !empty($header->redirect)
                 || !empty($header->login) || !empty($header->noindex)) {
                 return false;
             }
             $metadata = (array) ($header->metadata ?? []);
-            if (preg_match('/\bnoindex\b/i', (string) ($metadata['robots'] ?? ''))) {
+            if (preg_match('/\b(?:noindex|none)\b/i', implode(' ', array_filter([
+                $metadata['robots'] ?? '', $metadata['googlebot'] ?? '',
+            ], 'is_string')))) {
                 return false;
             }
             if (!method_exists($current, 'parent')) {
@@ -332,7 +338,7 @@ final class GoosializeGooglePlugin extends Plugin
             if (rtrim((string) $page->route(), '/') !== $entry['route']) {
                 continue;
             }
-            if (rtrim((string) $page->url(true), '/') !== $entry['page_url']) {
+            if (rtrim((string) $page->url(true, true), '/') !== $entry['page_url']) {
                 continue;
             }
             $this->grav->output = (new \Goosialize\Google\VideoSeo\VideoRegistry())->inject(
@@ -361,7 +367,7 @@ final class GoosializeGooglePlugin extends Plugin
         foreach ($this->videoEntries() as $entry) {
             $page = $this->grav['pages']->find($entry['route']);
             if ($this->videoPageEligible($page)
-                && rtrim((string) $page->url(true), '/') === $entry['page_url']) {
+                && rtrim((string) $page->url(true, true), '/') === $entry['page_url']) {
                 $entries[] = $entry;
             }
         }

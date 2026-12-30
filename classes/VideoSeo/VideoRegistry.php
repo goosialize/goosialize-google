@@ -125,15 +125,29 @@ final class VideoRegistry
             || !preg_match('~</head\s*>~i', $html)) {
             return $html;
         }
-        // Never inject JSON-LD for a page without the configured video URL in its markup.
-        $visible = false;
-        foreach (['content_url', 'embed_url'] as $field) {
-            if (isset($entry[$field]) && (str_contains($html, $entry[$field])
-                || str_contains($html, htmlspecialchars($entry[$field], ENT_QUOTES | ENT_HTML5, 'UTF-8')))) {
-                $visible = true;
+        // Only accept actual media/player attributes, never a link or hidden text.
+        // DOM parsing does not fetch HTML or media and network access is disabled.
+        $dom = new \DOMDocument();
+        if (!@$dom->loadHTML('<?xml encoding="UTF-8">' . $html, LIBXML_NONET | LIBXML_NOERROR | LIBXML_NOWARNING)) {
+            return $html;
+        }
+        $xpath = new \DOMXPath($dom);
+        foreach ($xpath->query('//meta[@name]') ?: [] as $meta) {
+            if (in_array(strtolower($meta->getAttribute('name')), ['robots', 'googlebot'], true)
+                && preg_match('/\b(?:noindex|none)\b/i', $meta->getAttribute('content'))) {
+                return $html;
             }
         }
-        if (!$visible || preg_match('/<meta\b[^>]*\bcontent\s*=\s*["\'][^"\']*\bnoindex\b/i', $html)) {
+        $visible = false;
+        foreach ($xpath->query('//video[@src]|//video/source[@src]|//iframe[@src]|//embed[@src]|//object[@data]') ?: [] as $node) {
+            $url = $node->getAttribute($node->nodeName === 'object' ? 'data' : 'src');
+            $field = in_array($node->nodeName, ['video', 'source'], true) ? 'content_url' : 'embed_url';
+            if (($entry[$field] ?? null) === $url) {
+                $visible = true;
+                break;
+            }
+        }
+        if (!$visible) {
             return $html;
         }
         $json = json_encode($this->schema($entry), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES
