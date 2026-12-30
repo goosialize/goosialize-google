@@ -13,6 +13,13 @@ Version 0.3.3 provides production-ready:
 - Goosialize Cookies consent integration
 - strict per-site GA4 and Search Console property isolation
 
+## Development candidate 0.4.0-rc.1 (unreleased)
+
+- Video search reporting and URL inspection use read-only Search Console APIs.
+- Optional organic social acquisition report and UTM link builder.
+- Opt-in public watch-page registry, VideoObject JSON-LD and `/video-sitemap.xml`.
+- See [Video & Social SEO](docs/video-social-seo.md). The published 0.3.3 release remains unchanged.
+
 ## Google Analytics 4
 
 Supported reporting includes:

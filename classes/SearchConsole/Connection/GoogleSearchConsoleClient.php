@@ -110,6 +110,21 @@ final class GoogleSearchConsoleClient
     }
 
     /**
+     * Read-only inspection of Google's indexed version (not a live test).
+     */
+    public function inspect(string $siteUrl, string $inspectionUrl): array
+    {
+        if (!\Goosialize\Google\SearchConsole\Reporting\InspectionUrlScope::contains($siteUrl, $inspectionUrl)) {
+            throw new \InvalidArgumentException('URL is outside the selected Search Console property.');
+        }
+        return $this->request(
+            'POST',
+            'https://searchconsole.googleapis.com/v1/urlInspection/index:inspect',
+            ['siteUrl' => $siteUrl, 'inspectionUrl' => $inspectionUrl]
+        );
+    }
+
+    /**
      * @param array<string, mixed>|null $payload
      *
      * @return array<string, mixed>

@@ -18,6 +18,7 @@ final class ReportCatalog
             $this->trend(),
             $this->topPages(),
             $this->trafficChannels(),
+            $this->organicSocial(),
             $this->devices(),
             $this->operatingSystems(),
             $this->countries(),
@@ -111,6 +112,16 @@ final class ReportCatalog
                 'keyEvents',
             ],
             50
+        );
+    }
+
+    public function organicSocial(): ReportDefinition
+    {
+        return new ReportDefinition(
+            'organic_social',
+            ['sessionDefaultChannelGroup', 'sessionSource', 'sessionMedium', 'sessionCampaignName', 'sessionManualAdContent'],
+            ['sessions', 'activeUsers', 'keyEvents'],
+            100
         );
     }
 

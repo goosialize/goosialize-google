@@ -229,6 +229,29 @@ final readonly class SearchConsoleDashboardService
             'package' => $package,
         ];
 
+        if ($package === 'video') {
+            $overview = $this->reporting->execute(
+                $property, new SearchConsoleQuery($range, [], 1, 0, 'video')
+            );
+            $pages = $this->reporting->execute(
+                $property, new SearchConsoleQuery($range, [SearchConsoleDimension::Page], 25, 0, 'video')
+            );
+            $queries = $this->reporting->execute(
+                $property, new SearchConsoleQuery($range, [SearchConsoleDimension::Query], 25, 0, 'video')
+            );
+            return $base + [
+                'type' => 'video',
+                'overview' => isset($overview->rows[0]) ? $this->metrics($overview->rows[0]) : null,
+                'top_pages' => $this->rows($pages->rows, 'page'),
+                'top_queries' => $this->rows($queries->rows, 'query'),
+                'period' => [
+                    'days' => $period->value,
+                    'start_date' => $range->startDate->format('Y-m-d'),
+                    'end_date' => $range->endDate->format('Y-m-d'),
+                ],
+            ];
+        }
+
         if ($package === 'overview') {
             $overview =
                 $this->reporting->execute(

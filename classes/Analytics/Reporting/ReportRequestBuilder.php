@@ -38,6 +38,13 @@ final class ReportRequestBuilder
         ];
 
         $filter = $this->scope?->dimensionFilter();
+        if ($definition->id() === 'organic_social') {
+            $social = ['filter' => [
+                'fieldName' => 'sessionDefaultChannelGroup',
+                'stringFilter' => ['matchType' => 'EXACT', 'value' => 'Organic Social', 'caseSensitive' => true],
+            ]];
+            $filter = $filter === null ? $social : ['andGroup' => ['expressions' => [$filter, $social]]];
+        }
         if ($filter !== null) {
             $request['dimensionFilter'] = $filter;
         }

@@ -3216,6 +3216,7 @@
       );
 
       root.append(heading);
+      this.appendVideoSocialTools(root);
 
       if (
         this.data.empty === true
@@ -3765,6 +3766,197 @@
       }
 
       this.append(root);
+    }
+
+    appendVideoSocialTools(root) {
+      if (!this.propertyId) return;
+      const isSearch = this.product === 'search_console';
+      const details = element('details');
+      details.className = 'rounded-lg border border-border bg-card p-4';
+      const summary = element('summary', isSearch ? 'Video SEO & indexing diagnostics' : 'Social SEO — organic traffic');
+      summary.className = 'cursor-pointer text-sm font-semibold text-foreground';
+      const body = element('section');
+      body.className = 'mt-4 space-y-4';
+      const info = element('p', isSearch
+        ? 'Video search results for this property only. Google does not expose Instagram.com impressions or clicks here.'
+        : 'Organic Social sessions reaching your website, grouped by source, medium, campaign and content. Not Instagram views or search impressions.');
+      info.className = 'text-sm text-muted-foreground';
+      body.append(info);
+      const buttonClass = 'rounded-md border border-border bg-background px-3 py-2 text-sm font-medium hover:bg-accent disabled:opacity-50 focus-visible:ring-2 focus-visible:ring-ring';
+      const result = element('div');
+      result.className = 'space-y-3';
+      result.setAttribute('aria-live', 'polite');
+      const report = element('button', isSearch ? 'Load video search report' : 'Load organic social report');
+      report.type = 'button';
+      report.className = buttonClass;
+      const prop = this.propertyId;
+      const days = this.days;
+      const country = this.analyticsCountry;
+      const paragraph = (parent, text) => {
+        const node = element('p', text);
+        node.className = 'text-sm text-muted-foreground';
+        parent.append(node);
+      };
+      const table = (parent, title, columns, rows) => {
+        const heading = element('h3', title);
+        heading.className = 'text-sm font-semibold';
+        parent.append(heading);
+        if (!Array.isArray(rows) || rows.length === 0) {
+          paragraph(parent, 'No data returned for this period.');
+          return;
+        }
+        const wrapper = element('div');
+        wrapper.className = 'overflow-x-auto';
+        const grid = element('table');
+        grid.className = 'w-full text-left text-sm';
+        const head = element('thead');
+        const headRow = element('tr');
+        for (const [label] of columns) {
+          const th = element('th', label);
+          th.scope = 'col';
+          th.className = 'border-b border-border p-2 text-xs font-medium text-muted-foreground';
+          headRow.append(th);
+        }
+        head.append(headRow);
+        grid.append(head);
+        const tbody = element('tbody');
+        for (const row of rows) {
+          const tr = element('tr');
+          for (const [, value] of columns) {
+            const td = element('td', String(value(row) ?? '—'));
+            td.className = 'border-b border-border p-2 break-all';
+            tr.append(td);
+          }
+          tbody.append(tr);
+        }
+        grid.append(tbody);
+        wrapper.append(grid);
+        parent.append(wrapper);
+      };
+      report.addEventListener('click', async () => {
+        report.disabled = true;
+        result.replaceChildren(element('p', 'Loading report…'));
+        const params = new URLSearchParams({ days: String(days), package: isSearch ? 'video' : 'organic_social' });
+        params.set(isSearch ? 'site_url' : 'property_id', prop);
+        if (!isSearch) params.set('country', country || 'all');
+        try {
+          const endpoint = isSearch ? '/goosialize-google/search-console/performance' : '/goosialize-google/analytics';
+          const payload = await this.apiGet(endpoint + '?' + params);
+          result.replaceChildren();
+          if (isSearch) {
+            if (payload?.overview) {
+              const metrics = payload.overview;
+              const kpis = element('div');
+              kpis.className = 'grid grid-cols-2 gap-3 md:grid-cols-4';
+              for (const [label, value] of [
+                ['Clicks', formatInteger(metrics.clicks)],
+                ['Impressions', formatInteger(metrics.impressions)],
+                ['CTR', formatPercent(metrics.ctr)],
+                ['Position', formatDecimal(metrics.position, 1)],
+              ]) {
+                const card = element('div'); card.className = 'rounded-md border border-border p-3';
+                const caption = element('p', label); caption.className = 'text-xs text-muted-foreground';
+                const metric = element('strong', value); metric.className = 'text-lg font-semibold';
+                card.append(caption, metric); kpis.append(card);
+              }
+              result.append(kpis);
+            } else paragraph(result, 'No video search results returned. This does not prove that videos are not indexed.');
+            const columns = [['Clicks', r => formatInteger(r.clicks)], ['Impressions', r => formatInteger(r.impressions)],
+              ['CTR', r => formatPercent(r.ctr)], ['Position', r => formatDecimal(r.position, 1)]];
+            table(result, 'Video search pages', [['Page', r => r.page], ...columns], payload?.top_pages);
+            table(result, 'Video search queries', [['Query', r => r.query], ...columns], payload?.top_queries);
+          } else {
+            const dim = field => row => row.dimensions?.[field];
+            const metric = field => row => formatInteger(row.metrics?.[field]);
+            table(result, 'Organic social acquisition', [
+              ['Source', dim('sessionSource')], ['Medium', dim('sessionMedium')],
+              ['Campaign', dim('sessionCampaignName')], ['Content', dim('sessionManualAdContent')],
+              ['Sessions', metric('sessions')], ['Users', metric('activeUsers')], ['Key events', metric('keyEvents')]
+            ], payload?.organic_social);
+            paragraph(result, 'UTM content can identify a campaign link but is not proof of a specific Instagram view.');
+          }
+        } catch (error) {
+          result.replaceChildren(element('p', error?.message || 'Report unavailable.'));
+        } finally {
+          report.disabled = false;
+        }
+      });
+      body.append(report, result);
+
+      const field = (label, placeholder, type = 'text') => {
+        const group = element('label');
+        group.className = 'block space-y-1 text-xs font-medium';
+        const input = element('input');
+        input.type = type;
+        input.placeholder = placeholder;
+        input.className = 'block w-full rounded-md border border-input bg-background px-3 py-2 text-sm';
+        group.append(element('span', label), input);
+        return [group, input];
+      };
+      if (isSearch) {
+        const [group, input] = field('Inspect a URL in this property', 'https://example.com/videos/my-video', 'url');
+        const status = element('div'); status.className = 'space-y-1'; status.setAttribute('aria-live', 'polite');
+        const inspect = element('button', 'Inspect indexed URL');
+        inspect.type = 'button'; inspect.className = buttonClass;
+        inspect.addEventListener('click', async () => {
+          if (!input.value.trim() || !input.checkValidity()) { status.textContent = 'Enter a valid absolute URL.'; return; }
+          inspect.disabled = true;
+          status.textContent = 'Inspecting indexed version…';
+          try {
+            const params = new URLSearchParams({site_url: prop, inspection_url: input.value.trim()});
+            const data = await this.apiGet('/goosialize-google/search-console/inspect?' + params);
+            status.replaceChildren();
+            paragraph(status, 'Google indexed version only — not a live test or indexing request.');
+            for (const [key,label] of Object.entries({
+              verdict: 'Verdict', coverageState: 'Coverage', indexingState: 'Indexing state',
+              robotsTxtState: 'Robots.txt', pageFetchState: 'Fetch state', lastCrawlTime: 'Last crawl',
+              googleCanonical: 'Google canonical', userCanonical: 'Declared canonical'
+            })) {
+              if (data?.index_status?.[key] != null) {
+                paragraph(status, label + ': ' + data.index_status[key]);
+              }
+            }
+          } catch (error) {
+            status.textContent = error?.message || 'Inspection unavailable.';
+          } finally {
+            inspect.disabled = false;
+          }
+        });
+        body.append(group, inspect, status);
+      } else {
+        const [landingGroup, landing] = field('Website landing URL', 'https://example.com/videos/tutorial', 'url');
+        const [reelGroup, reel] = field('Instagram Reel URL', 'https://www.instagram.com/reel/ABC123/', 'url');
+        const [campaignGroup, campaign] = field('Campaign name', 'video-seo');
+        const generated = element('input'); generated.readOnly = true; generated.setAttribute('aria-label', 'Generated UTM URL');
+        generated.className = landing.className;
+        const msg = element('p'); msg.setAttribute('aria-live','polite'); msg.className = 'text-sm text-muted-foreground';
+        const generate = element('button', 'Generate trackable link'); generate.type = 'button'; generate.className = buttonClass;
+        generate.addEventListener('click', () => {
+          generated.value = '';
+          try {
+            const source = new URL(reel.value.trim());
+            const target = new URL(landing.value.trim());
+            const match = source.pathname.match(/^\/reels?\/([A-Za-z0-9_-]+)\/?$/);
+            const hosts = this.analyticsReportingScope?.hostnames ?? [];
+            if (source.protocol !== 'https:' || !['instagram.com','www.instagram.com'].includes(source.hostname)
+              || !match || source.username || source.password
+              || !['https:','http:'].includes(target.protocol) || target.username || target.password
+              || (hosts.length && !hosts.includes(target.hostname.toLowerCase()))
+              || !campaign.value.trim()) throw new Error('Use an eligible Instagram Reel, this website’s landing URL and a campaign name.');
+            target.searchParams.set('utm_source','instagram');
+            target.searchParams.set('utm_medium','social');
+            target.searchParams.set('utm_campaign',campaign.value.trim());
+            target.searchParams.set('utm_content','reel_' + match[1]);
+            generated.value = target.toString();
+            msg.textContent = 'Copy this link for an eligible Instagram link placement. Nothing is published automatically.';
+          } catch (error) {
+            msg.textContent = error?.message || 'Invalid link.';
+          }
+        });
+        body.append(landingGroup, reelGroup, campaignGroup, generate, generated, msg);
+      }
+      details.append(summary, body);
+      root.append(details);
     }
 
     appendSearchConsoleHighlights(

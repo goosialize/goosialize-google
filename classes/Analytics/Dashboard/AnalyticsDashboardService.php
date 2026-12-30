@@ -305,6 +305,12 @@ final class AnalyticsDashboardService
             'package' => $package,
         ];
 
+        if ($package === 'organic_social') {
+            $this->findProperty($propertyId);
+            $report = $this->reporting->run($candidate, 'organic_social', $range);
+            return $base + ['organic_social' => $this->rows($report->result()->rows())];
+        }
+
         if ($package === 'overview') {
             $selected =
                 $this->findProperty(

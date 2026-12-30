@@ -48,3 +48,8 @@ search_console:
   default_property: null
 
 dashboard_landing_users: []
+
+video_seo:
+  enabled: false
+  base_url: ''
+  entries: []

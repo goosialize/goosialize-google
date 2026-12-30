@@ -16,7 +16,11 @@ final readonly class SearchConsoleQuery
         public array $dimensions = [],
         public int $rowLimit = 1000,
         public int $startRow = 0,
+        public string $type = 'web',
     ) {
+        if (!in_array($this->type, ['web', 'video'], true)) {
+            throw new InvalidArgumentException('Unsupported Search Console search type.');
+        }
         if ($this->rowLimit < 1 || $this->rowLimit > 25000) {
             throw new InvalidArgumentException(
                 'Search Console rowLimit must be between 1 and 25000.'
@@ -53,6 +57,7 @@ final readonly class SearchConsoleQuery
             ),
             'rowLimit' => $this->rowLimit,
             'startRow' => $this->startRow,
+            ...($this->type === 'video' ? ['type' => 'video'] : []),
         ];
     }
 }

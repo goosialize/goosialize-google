@@ -377,6 +377,56 @@ final class SearchConsoleDashboardController
         }
     }
 
+    public function inspect(ServerRequestInterface $request): ResponseInterface
+    {
+        $user = $request->getAttribute('api_user');
+        if (!is_object($user)) {
+            return $this->failure(401, 'authentication_required', 'Authentication required.');
+        }
+        if (!$this->authorized($request, $user)) {
+            return $this->failure(403, 'forbidden', 'Google Search Console access is forbidden.');
+        }
+        if (!$this->enabled()) {
+            return $this->failure(404, 'search_console_disabled', 'Google Search Console is disabled.');
+        }
+        $params = $request->getQueryParams();
+        $scope = $this->configuredPropertyScope();
+        $site = $params['site_url'] ?? $scope;
+        $url = $params['inspection_url'] ?? null;
+        if (!is_string($site) || !is_string($url)) {
+            return $this->failure(400, 'request_invalid', 'A property and an absolute inspection URL are required.');
+        }
+        if (($scope !== null && $scope !== $site)
+            || !\Goosialize\Google\SearchConsole\Reporting\InspectionUrlScope::contains($site, $url)) {
+            return $this->failure(403, 'property_scope_forbidden', 'URL is outside the selected property.');
+        }
+        try {
+            $client = (new GoogleSearchConsoleClientFactory(
+                (new SearchConsoleCredentialProviderFactory())->create()
+            ))->create($this->credentialReference());
+            $known = array_column($client->listSites(), 'siteUrl');
+            if (!in_array($site, $known, true)) {
+                return $this->failure(403, 'property_forbidden', 'The selected property is not accessible.');
+            }
+            $result = $client->inspect($site, $url);
+            $index = $result['inspectionResult']['indexStatusResult'] ?? null;
+            if (!is_array($index)) {
+                return $this->failure(503, 'inspection_unavailable', 'Google returned no index status.');
+            }
+            return $this->response(200, [
+                'ok' => true,
+                'indexed_version_only' => true,
+                'inspection_url' => $url,
+                'index_status' => array_intersect_key($index, array_flip([
+                    'verdict', 'coverageState', 'robotsTxtState', 'indexingState',
+                    'pageFetchState', 'lastCrawlTime', 'googleCanonical', 'userCanonical',
+                ])),
+            ]);
+        } catch (Throwable $e) {
+            return $this->mappedFailure($e, 'inspection_unavailable');
+        }
+    }
+
     private function configuredPropertyScope(): ?string
     {
         $configured =

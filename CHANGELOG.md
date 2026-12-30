@@ -1,3 +1,9 @@
+# 0.4.0-rc.1 — Unreleased
+
+- Video Search Console report and read-only indexed URL inspection.
+- GA4 Organic Social acquisition by source, medium, campaign and content; UTM helper.
+- Explicit public watch-page registry, VideoObject JSON-LD and standalone video sitemap (off by default).
+
 # 0.3.3
 ## 2026-12-30
 

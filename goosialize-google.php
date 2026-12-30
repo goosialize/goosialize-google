@@ -56,6 +56,7 @@ final class GoosializeGooglePlugin extends Plugin
                 'onPluginsInitialized',
                 0,
             ],
+            'onPageNotFound' => ['onVideoSitemap', 900],
             'onOutputGenerated' => [
                 'onOutputGenerated',
                 0,
@@ -177,6 +178,9 @@ final class GoosializeGooglePlugin extends Plugin
             return;
         }
 
+        // Video SEO is independent of analytics tracking/consent and is opt-in.
+        $this->injectVideoMetadata();
+
         if (
             !(bool) $config->get(
                 'plugins.goosialize-google.enabled',
@@ -271,6 +275,104 @@ final class GoosializeGooglePlugin extends Plugin
             );
     }
 
+    private function videoEntries(): array
+    {
+        $config = $this->grav['config'];
+        if (!(bool) $config->get('plugins.goosialize-google.enabled', true)
+            || !(bool) $config->get('plugins.goosialize-google.video_seo.enabled', false)) {
+            return [];
+        }
+        return (new \Goosialize\Google\VideoSeo\VideoRegistry())->entries(
+            $config->get('plugins.goosialize-google.video_seo.base_url', ''),
+            $config->get('plugins.goosialize-google.video_seo.entries', [])
+        );
+    }
+
+    // Only explicitly approved, published routable pages without declared access
+    // restrictions, redirects or noindex metadata are included. Never enumerate all pages.
+    private function videoPageEligible(mixed $page): bool
+    {
+        if (!is_object($page) || !$page->routable() || !$page->published()) {
+            return false;
+        }
+        $checked = [];
+        for ($current = $page; is_object($current); $current = $current->parent()) {
+            $id = spl_object_id($current);
+            if (isset($checked[$id]) || count($checked) > 40) {
+                return false;
+            }
+            $checked[$id] = true;
+            $header = $current->header();
+            if (!empty($header->access) || !empty($header->redirect)
+                || !empty($header->login) || !empty($header->noindex)) {
+                return false;
+            }
+            $metadata = (array) ($header->metadata ?? []);
+            if (preg_match('/\bnoindex\b/i', (string) ($metadata['robots'] ?? ''))) {
+                return false;
+            }
+            if (!method_exists($current, 'parent')) {
+                break;
+            }
+        }
+        return true;
+    }
+
+    private function injectVideoMetadata(): void
+    {
+        $entries = $this->videoEntries();
+        if ($entries === []) {
+            return;
+        }
+        $page = $this->grav['page'] ?? null;
+        if (!$this->videoPageEligible($page)) {
+            return;
+        }
+        foreach ($entries as $entry) {
+            if (rtrim((string) $page->route(), '/') !== $entry['route']) {
+                continue;
+            }
+            if (rtrim((string) $page->url(true), '/') !== $entry['page_url']) {
+                continue;
+            }
+            $this->grav->output = (new \Goosialize\Google\VideoSeo\VideoRegistry())->inject(
+                (string) $this->grav->output, $entry
+            );
+            break;
+        }
+    }
+
+    public function onVideoSitemap(Event $event): void
+    {
+        if ($this->isAdmin() || !(bool) $this->grav['config']->get('plugins.goosialize-google.enabled', true)
+            || !(bool) $this->grav['config']->get('plugins.goosialize-google.video_seo.enabled', false)) {
+            return;
+        }
+        $uri = $this->grav['uri'];
+        $extension = trim((string) $uri->extension());
+        $path = '/' . trim((string) $uri->path(), '/');
+        if ($extension !== '' && !str_ends_with($path, '.' . $extension)) {
+            $path .= '.' . $extension;
+        }
+        if ($path !== '/video-sitemap.xml') {
+            return;
+        }
+        $entries = [];
+        foreach ($this->videoEntries() as $entry) {
+            $page = $this->grav['pages']->find($entry['route']);
+            if ($this->videoPageEligible($page)
+                && rtrim((string) $page->url(true), '/') === $entry['page_url']) {
+                $entries[] = $entry;
+            }
+        }
+        $xml = (new \Goosialize\Google\VideoSeo\VideoRegistry())->sitemap($entries);
+        $this->grav->close(new \Grav\Framework\Psr7\Response(200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ], $xml));
+    }
+
     public function onRegisterPermissions(
         PermissionsRegisterEvent $event
     ): void {
@@ -328,6 +430,11 @@ final class GoosializeGooglePlugin extends Plugin
                 SearchConsoleDashboardController::class,
                 'performance',
             ]
+        );
+
+        $routes->get(
+            '/goosialize-google/search-console/inspect',
+            [SearchConsoleDashboardController::class, 'inspect']
         );
 
         $routes->get(

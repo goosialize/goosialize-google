@@ -1,7 +1,7 @@
 name: Goosialize Google — Tools & Integrations
 slug: goosialize-google
 type: plugin
-version: 0.3.3
+version: 0.4.0-rc.1
 description: Google Analytics 4 and Google Search Console integrations for Grav CMS.
 icon: google
 
@@ -273,3 +273,65 @@ form:
           type: text
           label: PLUGIN_GOOSIALIZE_GOOGLE.SEARCH_CONSOLE_DEFAULT_PROPERTY
           help: PLUGIN_GOOSIALIZE_GOOGLE.SEARCH_CONSOLE_DEFAULT_PROPERTY_HELP
+
+    video_seo_group:
+      type: fieldset
+      title: Video & Social SEO
+      text: Opt-in watch-page registry. Add only public pages that visibly contain the video.
+      collapsible: true
+      collapsed: true
+      fields:
+        video_seo.enabled:
+          type: toggle
+          label: Enable video SEO
+          default: 0
+          highlight: 1
+          options:
+            1: PLUGIN_ADMIN.ENABLED
+            0: PLUGIN_ADMIN.DISABLED
+          validate:
+            type: bool
+        video_seo.base_url:
+          type: text
+          label: Canonical HTTPS site base URL
+          help: Required; must match the public site URL.
+        video_seo.entries:
+          type: list
+          label: Public watch pages
+          fields:
+            .public:
+              type: toggle
+              label: Confirm public and indexable
+              default: 0
+              options:
+                1: PLUGIN_ADMIN.YES
+                0: PLUGIN_ADMIN.NO
+              validate:
+                type: bool
+            .route:
+              type: text
+              label: Grav page route (e.g. /videos/tutorial)
+            .name:
+              type: text
+              label: Video title
+            .description:
+              type: textarea
+              label: Video description
+            .thumbnail_url:
+              type: text
+              label: Thumbnail HTTPS URL
+            .upload_date:
+              type: text
+              label: First published (YYYY-MM-DD or ISO 8601)
+            .content_url:
+              type: text
+              label: Video file HTTPS URL
+            .embed_url:
+              type: text
+              label: Player HTTPS URL
+            .duration_seconds:
+              type: number
+              label: Duration (seconds, optional)
+            .instagram_reel_url:
+              type: text
+              label: Original Instagram Reel URL (optional provenance)
