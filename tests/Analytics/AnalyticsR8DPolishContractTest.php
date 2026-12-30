@@ -12,11 +12,11 @@ $ui = file_get_contents(
 foreach (
     [
         "'Top cities'",
-        "'City data unavailable'",
+        "if (rows.length === 0)",
         "'Google Analytics did not report city-level data for this period.'",
         'validCities',
-        "'(not set)'",
-        'goosialize-google-city-note',
+        'not set)$/i.test(name)',
+        'goosialize-google-location-note',
         'goosialize-google-refresh-rotate',
         'goosialize-google-refresh-pulse',
     ]

@@ -26,7 +26,10 @@ $required = [
     'height: 2.35rem',
     "periodRow.append(\n        periodControls,\n        refreshButton",
     "periodGroup.replaceChildren(\n        periodLabel,\n        periodRow",
-    "toolbar.append(\n        propertyGroup,\n        periodGroup",
+    "toolbar.append(propertyGroup);",
+        "if (this.product === 'analytics') {",
+        "toolbar.append(countryGroup);",
+        "toolbar.append(periodGroup);",
 ];
 
 foreach ($required as $needle) {

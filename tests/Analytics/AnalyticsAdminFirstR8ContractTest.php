@@ -65,9 +65,9 @@ foreach (
         'goosialize-google-refresh-pulse',
         'appendBusiestDaysBars(',
         'appendBusiestHoursDonut(',
-        'appendGeoMap(',
+        'visitorCountryMap(countryRows)',
         'world.svg',
-        'goosialize-google-map-dot',
+        'goosialize-google-country-pin',
         "'Top cities'",
     ]
     as $needle

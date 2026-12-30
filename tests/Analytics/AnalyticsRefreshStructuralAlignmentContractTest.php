@@ -15,7 +15,10 @@ foreach (
         'goosialize-google-period-refresh',
         "periodRow.append(\n        periodControls,\n        refreshButton",
         "periodGroup.replaceChildren(\n        periodLabel,\n        periodRow",
-        "toolbar.append(\n        propertyGroup,\n        periodGroup",
+        "toolbar.append(propertyGroup);",
+        "if (this.product === 'analytics') {",
+        "toolbar.append(countryGroup);",
+        "toolbar.append(periodGroup);",
         'align-items: center',
         'align-self: center',
     ]

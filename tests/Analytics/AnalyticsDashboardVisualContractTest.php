@@ -54,11 +54,11 @@ if (
 foreach (
     [
         'appendAnalyticsTrendChart',
-        'Analytics trend',
-        'xl:col-span-2',
-        '#a855f7',
+        'Visitors over time',
+        'goosialize-google-links-chart',
+        '#8b5cf6',
         '#3b82f6',
-        '#06b6d4',
+        '#ec4899',
     ]
     as $needle
 ) {

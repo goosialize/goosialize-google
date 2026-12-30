@@ -7,7 +7,7 @@ const source =
   fs.readFileSync(
     'classes/Analytics/Tracking/AnalyticsTrackingInjector.php',
     'utf8'
-  );
+  ).replace(/\r\n/g, '\n');
 
 function ok(
   condition,

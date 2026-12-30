@@ -59,10 +59,10 @@ use Goosialize\Google\Analytics\Testing\FakeAnalyticsPropertyDiscovery;
 
 $property =
     new AnalyticsPropertySummary(
-        'accounts/345449079',
-        'Goosialize Ltd',
+        'accounts/100000001',
+        'Example agency',
         new AnalyticsPropertyId(
-            '477785730'
+            '100000002'
         ),
         'Agency'
     );
@@ -82,7 +82,7 @@ $directoryPayload =
 
 if (
     ($directoryPayload['data'][0]['property_id'] ?? null)
-    !== '477785730'
+    !== '100000002'
 ) {
     throw new RuntimeException(
         'Property directory contract failed.'
@@ -93,7 +93,14 @@ $client = new FakeAnalyticsDataClient();
 
 $dimensions = [
     'pagePath',
-    'pageTitle',
+    'date',
+    'countryId',
+    'operatingSystem',
+    'city',
+    'dayOfWeekName',
+    'hour',
+    'userGender',
+    'userAgeBracket',
     'sessionDefaultChannelGroup',
     'deviceCategory',
     'country',
@@ -113,7 +120,7 @@ $metrics = [
 ];
 
 $client->registerMetadata(
-    '477785730',
+    '100000002',
     [
         'dimensions' => array_map(
             static fn (string $name): array =>
@@ -140,7 +147,7 @@ $overviewMetrics = [
 ];
 
 $client->registerReportResponse(
-    '477785730',
+    '100000002',
     'overview',
     [
         'metricHeaders' => array_map(
@@ -166,9 +173,29 @@ $client->registerReportResponse(
     ]
 );
 
+$client->registerReportResponse(
+    '100000002',
+    'trend',
+    [
+        'dimensionHeaders' => [['name' => 'date']],
+        'metricHeaders' => array_map(
+            static fn (string $name): array => ['name' => $name],
+            ['screenPageViews', 'sessions', 'eventCount', 'engagementRate', 'averageSessionDuration']
+        ),
+        'rows' => [[
+            'dimensionValues' => [['value' => '20260814']],
+            'metricValues' => array_map(
+                static fn (string $value): array => ['value' => $value],
+                ['15', '8', '24', '0.5', '70']
+            ),
+        ]],
+        'rowCount' => 1,
+    ]
+);
+
 $emptyReports = [
     'top_pages' => [
-        ['pagePath', 'pageTitle'],
+        ['pagePath'],
         [
             'screenPageViews',
             'activeUsers',
@@ -192,17 +219,24 @@ $emptyReports = [
         ],
     ],
     'countries' => [
-        ['country'],
+        ['country', 'countryId'],
         [
             'activeUsers',
             'sessions',
         ],
     ],
+    'operating_systems' => [['operatingSystem'], ['sessions', 'activeUsers']],
+    'cities' => [['country', 'city'], ['activeUsers', 'sessions']],
+    'busy_days' => [['dayOfWeekName'], ['sessions', 'activeUsers']],
+    'busy_hours' => [['hour'], ['sessions', 'activeUsers']],
+    'gender' => [['userGender'], ['activeUsers']],
+    'ages' => [['userAgeBracket'], ['activeUsers']],
     'events' => [
         ['eventName'],
         [
             'eventCount',
             'totalUsers',
+            'keyEvents',
         ],
     ],
 ];
@@ -212,7 +246,7 @@ foreach (
     as $id => [$reportDimensions, $reportMetrics]
 ) {
     $client->registerReportResponse(
-        '477785730',
+        '100000002',
         $id,
         [
             'dimensionHeaders' =>
@@ -257,7 +291,7 @@ $dashboard =
 
 $payload =
     $dashboard->dashboard(
-        '477785730',
+        '100000002',
         DashboardPeriod::DAYS_30,
         new DateTimeImmutable(
             '2026-08-15'
@@ -289,6 +323,13 @@ if (
     throw new RuntimeException(
         'Dashboard date range contract failed.'
     );
+}
+
+if (($payload['trend'][0]['dimensions']['date'] ?? null) !== '20260814'
+    || ($payload['trend'][0]['metrics']['screenPageViews'] ?? null) !== 15
+    || ($payload['trend'][0]['metrics']['sessions'] ?? null) !== 8
+    || ($payload['trend'][0]['metrics']['eventCount'] ?? null) !== 24) {
+    throw new RuntimeException('Dashboard trend contract failed.');
 }
 
 if (($payload['empty'] ?? null) !== false) {

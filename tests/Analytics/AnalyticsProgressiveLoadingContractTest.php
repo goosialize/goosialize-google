@@ -86,8 +86,9 @@ foreach (
         'goosialize-google-loading-value',
         'aria-valuenow',
         'goosialize-google-timing-grid',
-        "city.toLowerCase()",
-        "normalized !== '(not set)'",
+        "const name = locationName(row?.dimensions?.[key]);",
+        "name !== '' && Number.isFinite(count) && count >= 0",
+        'not set)$/i.test(name)',
         "this.appendTable(\n          root,\n          'Events'",
     ]
     as $needle

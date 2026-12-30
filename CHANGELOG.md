@@ -1,29 +1,24 @@
-# Changelog
+# 0.3.3
+## 2026-12-30
 
+1. [](#improved)
+    * Improve hover and keyboard-focus feedback for GA4 and Search Console chart toggles and report refresh buttons without changing reporting or button dimensions.
+    * Allow explicitly configured reporting viewers to open Goosialize Google from the Admin2 landing page, without changing user permissions or tracking.
+    * Apply a site-configured, exact hostname allowlist to all GA4 reporting packages, with an optional country selector and visible reporting scope.
+    * Show ten GA4 Top pages at a time with an accessible Load more control.
+    * Expand the permission-gated Admin2 overview with GA4 and Search Console KPIs, a country selector, visitor trends, traffic channels, and top pages/search queries. All reporting remains read-only.
+    * Add a permission-gated Admin2 overview widget for reporting viewers, with read-only GA4 and Search Console totals and independent unavailable-report handling.
+    * Keep dashboard metric cards and location rankings responsive, including at narrow widths.
 
-
-
-## Unreleased
-
-- Improve hover and keyboard-focus feedback for GA4 and Search Console chart toggles and report refresh buttons without changing reporting or button dimensions.
-
-- Allow explicitly configured reporting viewers to open Goosialize Google from the Admin2 landing page, without changing user permissions or tracking.
-
-- Apply a site-configured, exact hostname allowlist to all GA4 reporting packages, with an optional country selector and visible reporting scope.
-- Query Top pages by page path alone to avoid duplicate rows caused by different page titles; report key events per event.
-- Show ten GA4 Top pages at a time with an accessible Load more control.
-- Expand the permission-gated Admin2 overview with GA4 and Search Console KPIs, a country selector, visitor trends, traffic channels, and top pages/search queries. All reporting remains read-only.
-- Do not change tracking, the GA4 property, or Search Console reporting.
-
-## 0.3.3
-
-- Resolve Admin2 reporting permissions through Grav API's group-aware permission resolver.
-- Respect explicit account denials, disabled groups, and exact Super Admin grants.
-- Keep Analytics and Search Console read-only and preserve API-key scope and property restrictions.
-- Require Grav API 1.1.26 or newer.
-- Restore visitor map pins using GA4 country IDs and verified interior points in the bundled SVG coordinate system. Keep responsive country and city rankings, omit unknown country IDs and never infer individual visitor or city coordinates.
-- Add a permission-gated Admin2 overview widget for reporting viewers, with read-only GA4 and Search Console totals and independent unavailable-report handling.
-- Keep dashboard metric cards and location rankings responsive, including at narrow widths.
+2. [](#bugfix)
+    * Query Top pages by page path alone to avoid duplicate rows caused by different page titles; report key events per event.
+    * Do not change tracking, the GA4 property, or Search Console reporting.
+    * Resolve Admin2 reporting permissions through Grav API's group-aware permission resolver.
+    * Respect explicit account denials, disabled groups, and exact Super Admin grants.
+    * Keep Analytics and Search Console read-only and preserve API-key scope and property restrictions.
+    * Require Grav API 1.1.26 or newer.
+    * Restore visitor map pins using GA4 country IDs and verified interior points in the bundled SVG coordinate system. Keep responsive country and city rankings, omit unknown country IDs and never infer individual visitor or city coordinates.
+    * Update regression tests for current GA4 report metadata, trend payloads, and Admin2 integration.
 
 ## 0.3.2
 

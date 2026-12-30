@@ -8,7 +8,9 @@ $contracts = [
         'onApiDashboardWidgets',
         "ReportingAuthorization::hasPermission(\$user, 'api.super')",
         "ReportingAuthorization::hasPermission(\$user, 'api.access')",
-        "'id' => 'goosialize-google.overview'",
+        "'id' => \$googleHome ? 'goosialize-google.home' : 'goosialize-google.overview'",
+        "in_array((string) \$user->username, \$landingUsers, true)",
+        "'plugins.goosialize-google.dashboard_landing_users'",
         "'authorize' => self::PERMISSION",
     ],
     'classes/Admin/ReportingAuthorization.php' => [
@@ -30,10 +32,13 @@ $contracts = [
     'admin-next/widgets/goosialize-google.js' => [
         "method:'GET'",
         "credentials:'same-origin'",
-        'Promise.allSettled',
+        "this.load('ga');this.load('sc');",
+        'async load(source)',
+        "errors.push(name)",
         'AbortController',
         'No authorized property',
-        'repeat(auto-fit,minmax(min(100%,8.6rem),1fr))',
+        '@container (max-width: 340px)',
+        'grid-template-columns:repeat(2,minmax(0,1fr))',
     ],
 ];
 

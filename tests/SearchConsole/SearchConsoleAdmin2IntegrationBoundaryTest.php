@@ -23,8 +23,8 @@ $required = [
     'text-xs',
     'font-medium',
     'text-muted-foreground',
-    'mt-1 inline-flex h-10 items-center justify-center rounded-md border border-border',
-    'mt-1 inline-flex h-10 items-center rounded-md border border-border bg-background p-1 shadow-sm',
+    'goosialize-google-period-refresh',
+    'inline-flex h-10 items-center rounded-md border border-border bg-background p-1 shadow-sm',
 ];
 
 foreach ($required as $needle) {
@@ -42,7 +42,6 @@ foreach ($required as $needle) {
 }
 
 $forbidden = [
-    '.style.',
     'Goosialize Ltd',
     'grav:plugin-page-action',
 ];
@@ -59,6 +58,14 @@ foreach ($forbidden as $needle) {
             . $needle
         );
     }
+}
+
+// The dashboard charts deliberately set dynamic styles; the shared Admin2
+// toolbar should retain class-based layout and native controls.
+$start = strpos($page, 'const toolbar =');
+$end = strpos($page, 'root.append(toolbar);', $start === false ? 0 : $start);
+if ($start === false || $end === false || str_contains(substr($page, $start, $end - $start), '.style.')) {
+    throw new RuntimeException('Admin2 toolbar must use class-based layout.');
 }
 
 echo "ADMIN2_INTEGRATION_BOUNDARY=PASS\n";
